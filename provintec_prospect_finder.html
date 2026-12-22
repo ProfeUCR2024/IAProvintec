@@ -189,11 +189,16 @@
             <span id="activeEngineBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Motor: Web (Tavily)</span>
           </h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            Selecciona provincia, cantón, subsector o palabra clave para buscar empresas reales en Google Maps / Web.
+            Prioriza plantas de manufactura, dispositivos médicos, alimentos, agroindustria, logística y bodegas, incluidas empresas en zonas francas especiales.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="discoverKeywordInput" type="text" placeholder="Palabra clave (ej: zona franca, piña)" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm w-56 focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+          <input id="companySearchInput" type="text" placeholder="Empresa específica (ej: Dos Pinos)" aria-label="Nombre de la empresa que deseas buscar" onkeydown="if(event.key === 'Enter') UI.handleSearchCompany()" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm w-56 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <button id="btnSearchCompany" onclick="UI.handleSearchCompany()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-building-circle-check"></i>
+            Buscar Empresa
+          </button>
           <button onclick="UI.openCompanyModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-provintec-slate hover:bg-provintec-dark text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
             <i class="fa-solid fa-plus"></i>
             Agregar
@@ -207,6 +212,14 @@
             Buscar Encargados (Visibles)
           </button>
         </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
+        <span class="font-bold text-slate-700"><i class="fa-solid fa-book-open text-provintec-amber mr-1"></i>Directorios y guías industriales:</span>
+        <a href="https://procomer.com/zonas-franca/" target="_blank" rel="noopener" class="text-sky-700 hover:underline">Directorio de Zonas Francas · PROCOMER</a>
+        <a href="https://www.azofras.com/empresas-zonas-francas/" target="_blank" rel="noopener" class="text-sky-700 hover:underline">Empresas asociadas · AZOFRAS</a>
+        <a href="https://www.cinde.org/en/sectors/" target="_blank" rel="noopener" class="text-sky-700 hover:underline">Sectores industriales · CINDE</a>
+        <a href="https://procomer.com/regimenes-especiales/" target="_blank" rel="noopener" class="text-sky-700 hover:underline">Guía de regímenes especiales · PROCOMER</a>
       </div>
 
       <!-- Barra de progreso para búsqueda por lote -->
@@ -386,7 +399,7 @@
       <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs text-slate-500">
           <i class="fa-solid fa-circle-info text-sky-500 mr-1"></i>
-          Solo se guardan nombres, correos y teléfonos encontrados realmente en Google Maps, LinkedIn o la web oficial.
+          Solo se guardan datos respaldados por resultados web; si no hay evidencia, el contacto queda vacío.
         </span>
         <div class="flex items-center gap-2">
           <button onclick="UI.closeModal('detailModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
@@ -474,9 +487,8 @@
             <div>
               <label for="aiModelSelect" class="block text-xs font-bold text-slate-700 mb-1">Modelo Gemini</label>
               <select id="aiModelSelect" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-provintec-amber">
-                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-                <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash</option>
               </select>
             </div>
             <div class="flex items-end pb-1">
@@ -613,22 +625,36 @@
         'Manufactura',
         'Construcción',
         'Zonas Francas',
+        'Zonas Francas Especiales',
         'Retail',
         'Farmacéutica y Química',
         'Energía y Servicios Industriales'
       ],
 
       SUBSECTOR_SEARCH_TERMS: {
-        'Centros de Distribución (CEDIS) y Logística': ['centro de distribucion bodega logistica', 'operador logistico almacen fiscal'],
-        'Agroindustria': ['agroindustria planta empacadora', 'procesadora agricola beneficio'],
-        'Alimentos y Bebidas': ['planta de alimentos fabrica', 'industria alimentaria bebidas'],
-        'Manufactura': ['planta industrial fabrica manufactura', 'industria metalmecanica plastico'],
+        'Centros de Distribución (CEDIS) y Logística': ['centro de distribucion bodega logistica almacenamiento', 'operador logistico almacen fiscal centro de distribucion'],
+        'Agroindustria': ['agroindustria planta empacadora procesadora agricola', 'planta de procesamiento alimentos agricultura exportacion'],
+        'Alimentos y Bebidas': ['planta de alimentos fabrica bebidas procesamiento', 'industria alimentaria planta produccion almacenamiento'],
+        'Manufactura': ['planta industrial manufactura dispositivos medicos', 'industria metalmecanica electronica plastico produccion'],
         'Construcción': ['constructora planta concreto', 'materiales construccion ferreteria industrial'],
-        'Zonas Francas': ['zona franca parque industrial', 'empresa zona franca manufactura'],
+        'Zonas Francas': ['empresa zona franca manufactura dispositivos medicos', 'empresa procesadora de exportacion zona franca Costa Rica'],
+        'Zonas Francas Especiales': ['zona franca especial fuera de parque industrial empresa manufacturera', 'regimen zona franca especial planta procesamiento exportacion', 'empresa zona franca especial dispositivos medicos alimentos manufactura'],
         'Retail': ['centro distribucion supermercado mayorista', 'ferreteria mayorista almacen'],
-        'Farmacéutica y Química': ['laboratorio farmaceutico planta', 'industria quimica'],
-        'Energía y Servicios Industriales': ['servicios industriales ingenieria', 'planta energia mantenimiento industrial']
+        'Farmacéutica y Química': ['planta farmaceutica laboratorio produccion Costa Rica', 'industria quimica biotecnologia manufactura'],
+        'Energía y Servicios Industriales': ['planta energia generacion mantenimiento industrial', 'servicios industriales manufactura mantenimiento de planta']
       },
+
+      INDUSTRIAL_BUYER_PROFILE: 'planta de producción manufactura dispositivos médicos alimentos agroindustria logística bodegas manejo de carga',
+
+      FREE_ZONE_SUBSECTORS: ['Zonas Francas', 'Zonas Francas Especiales'],
+
+      FREE_ZONE_GUIDE_SEARCHES: [
+        'site:azofras.com/empresaszf/ (manufactura OR "ciencias de la vida" OR logística OR alimentos)',
+        'site:procomer.com/zonas-franca/ (Procesadora OR "Planta Principal" OR Bodega)',
+        '"zona franca especial" (manufactura OR planta OR exportación)'
+      ],
+
+      PRODUCTS_SERVICES_LABEL: 'Grúas puente, polipastos, eslingas y accesorios de izaje, elevadores de carga; inspección, certificación, mantenimiento y modernización.',
 
       LEAD_STATES: ['Nuevo', 'Contactado', 'Reunión', 'Cotizado', 'Cerrado', 'Descartado'],
 
@@ -639,7 +665,7 @@
           shortLabel: 'Mantenimiento',
           icon: 'fa-screwdriver-wrench',
           color: 'amber',
-          searchTerms: '"Encargado de Mantenimiento" OR "Gerente de Mantenimiento" OR "Jefe de Mantenimiento" OR "Maintenance"'
+          searchTerms: '"Encargado de Mantenimiento" OR "Gerente de Mantenimiento" OR "Jefe de Mantenimiento" OR "Supervisor de Mantenimiento" OR "Coordinador de Mantenimiento" OR "Mantenimiento" OR "Maintenance Manager" OR "Maintenance" OR "Facilities Manager"'
         },
         {
           key: 'operaciones',
@@ -647,7 +673,7 @@
           shortLabel: 'Operaciones',
           icon: 'fa-gears',
           color: 'sky',
-          searchTerms: '"Encargado de Operaciones" OR "Gerente de Operaciones" OR "Jefe de Planta" OR "Jefe de Bodega" OR "Operations"'
+          searchTerms: '"Encargado de Operaciones" OR "Gerente de Operaciones" OR "Jefe de Operaciones" OR "Gerente de Planta" OR "Jefe de Planta" OR "Gerente de Logística" OR "Operations Manager" OR "Operations" OR "Logistics Manager" OR "Logistics" OR "Warehouse Manager" OR "Warehouse" OR "Supply Chain"'
         },
         {
           key: 'seguridad',
@@ -655,7 +681,7 @@
           shortLabel: 'Seguridad Ocupacional',
           icon: 'fa-helmet-safety',
           color: 'emerald',
-          searchTerms: '"Salud Ocupacional" OR "Seguridad Ocupacional" OR "EHS" OR "HSE" OR "SSO"'
+          searchTerms: '"Encargado de Salud Ocupacional" OR "Salud Ocupacional" OR "Seguridad Ocupacional" OR "Occupational Health" OR "Safety Manager" OR "Safety" OR "EHS" OR "HSE" OR "SSO" OR "Prevencionista"'
         }
       ],
 
@@ -772,10 +798,10 @@
       companies: [],
       schema: [],
       aiSettings: {
-        serperApiKey: '8aed5f5e8e2d3ec48c05845ffe68e06d64d7aec4',
-        tavilyApiKey: '',
+        serperApiKey: 'bad3631176ad356cde04e894ad06040e459da651',
+        tavilyApiKey: 'tvly-2jvMrE-uLVkQAKeLbSQRIKRr8DvROiY7gKfPaxPgTTz64hUPw',
         apiKey: '',
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
         useSearch: true,
         availableModels: []
       },
@@ -819,19 +845,22 @@
               nombre: c.encargados?.mantenimiento?.nombre || '',
               telefono: c.encargados?.mantenimiento?.telefono || '',
               correo: c.encargados?.mantenimiento?.correo || '',
-              linkedin: c.encargados?.mantenimiento?.linkedin || ''
+              linkedin: c.encargados?.mantenimiento?.linkedin || '',
+              perfil: c.encargados?.mantenimiento?.perfil || ''
             },
             operaciones: {
               nombre: c.encargados?.operaciones?.nombre || '',
               telefono: c.encargados?.operaciones?.telefono || '',
               correo: c.encargados?.operaciones?.correo || '',
-              linkedin: c.encargados?.operaciones?.linkedin || ''
+              linkedin: c.encargados?.operaciones?.linkedin || '',
+              perfil: c.encargados?.operaciones?.perfil || ''
             },
             seguridad: {
               nombre: c.encargados?.seguridad?.nombre || '',
               telefono: c.encargados?.seguridad?.telefono || '',
               correo: c.encargados?.seguridad?.correo || '',
-              linkedin: c.encargados?.seguridad?.linkedin || ''
+              linkedin: c.encargados?.seguridad?.linkedin || '',
+              perfil: c.encargados?.seguridad?.perfil || ''
             }
           }
         };
@@ -1046,6 +1075,13 @@
 
         async tavilySearch(query, maxResults = 8) {
           const key = Store.aiSettings.tavilyApiKey?.trim();
+          const includeDomains = [...new Set(
+            [...query.matchAll(/\bsite:([a-z0-9.-]+)(?:\/[^\s]*)?/gi)].map(match => match[1])
+          )];
+          const tavilyQuery = query
+            .replace(/\bsite:\S+\s*/gi, '')
+            .replace(/\s+/g, ' ')
+            .trim();
           const headers = { 'Content-Type': 'application/json' };
           if (key) {
             headers['Authorization'] = `Bearer ${key}`;
@@ -1056,12 +1092,20 @@
           const res = await fetch('https://api.tavily.com/search', {
             method: 'POST',
             headers,
-            body: JSON.stringify({ query, max_results: maxResults, search_depth: 'basic' })
+            body: JSON.stringify({
+              query: tavilyQuery,
+              ...(includeDomains.length ? { include_domains: includeDomains } : {}),
+              max_results: maxResults,
+              search_depth: 'basic'
+            })
           });
 
           if (!res.ok) {
             if (res.status === 429) {
-              throw new Error('Tavily alcanzó el límite gratuito por hora. Agrega tu API Key gratuita de Serper.dev (2,500 consultas) en "Motores de Búsqueda e IA".');
+              throw new Error('Tavily rechazó la solicitud por límite de uso. Verifica los créditos y el estado de tu API Key en Tavily.');
+            }
+            if (res.status === 401 || res.status === 403) {
+              throw new Error(`Tavily Search HTTP ${res.status}. Verifica que la API Key sea válida y esté activa.`);
             }
             throw new Error(`Tavily Search HTTP ${res.status}.`);
           }
@@ -1092,10 +1136,35 @@
         },
 
         async webSearch(query, num = 8) {
-          if (Store.aiSettings.serperApiKey?.trim()) {
-            return await this.serperSearch(query, num);
+          const tavilyQuery = query
+            .replace(/\bsite:\S+\s*/gi, '')
+            .replace(/[()"]/g, '')
+            .replace(/\s+OR\s+/gi, ', ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          if (!Store.aiSettings.serperApiKey?.trim()) {
+            const results = await this.tavilySearch(tavilyQuery, num);
+            results.searchProvider = 'Tavily';
+            return results;
           }
-          return await this.tavilySearch(query, num);
+
+          try {
+            const results = await this.serperSearch(query, num);
+            results.searchProvider = 'Serper';
+            return results;
+          } catch (serperError) {
+            try {
+              const results = await this.tavilySearch(tavilyQuery, num);
+              results.searchProvider = 'Tavily';
+              results.searchWarning = `Serper no disponible (${serperError.message || String(serperError)}); se usó Tavily.`;
+              return results;
+            } catch (tavilyError) {
+              throw new Error(
+                `No se pudo consultar Serper (${serperError.message || String(serperError)}) ni Tavily (${tavilyError.message || String(tavilyError)}).`
+              );
+            }
+          }
         },
 
         inferLocationFromAddress(address, fallbackProvince, fallbackCanton) {
@@ -1131,6 +1200,83 @@
         buildLinkedInRoleUrl(empresa, roleDef) {
           const q = `site:linkedin.com/in/ (${roleDef.searchTerms}) "${empresa}" Costa Rica`;
           return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+        },
+
+        _normalizeContactText(value) {
+          return String(value || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+        },
+
+        _contactCompanyMatches(result, companyName) {
+          const evidence = this._normalizeContactText(`${result.title} ${result.snippet} ${result.url}`);
+          const normalizedCompany = this._normalizeContactText(companyName);
+          if (normalizedCompany && evidence.includes(normalizedCompany)) return true;
+
+          const genericCompanyWords = new Set([
+            'alimentos', 'company', 'compania', 'corporacion', 'costa', 'empresa',
+            'grupo', 'industrial', 'industria', 'rica', 'servicios'
+          ]);
+          const companyWords = normalizedCompany
+            .split(' ')
+            .filter(word => word.length > 3 && !genericCompanyWords.has(word));
+          const evidenceWords = new Set(evidence.split(' '));
+          return companyWords.some(word => evidenceWords.has(word));
+        },
+
+        _contactRoleMatches(result, role) {
+          const evidence = ` ${this._normalizeContactText(`${result.title} ${result.snippet}`)} `;
+          const terms = [...role.searchTerms.matchAll(/"([^"]+)"/g)].map(match =>
+            this._normalizeContactText(match[1])
+          );
+          return terms.some(term => term && evidence.includes(` ${term} `));
+        },
+
+        _isPlausibleContactName(name, role, companyName) {
+          const candidate = String(name || '').trim();
+          if (!/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'.-]*(?:\s+[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'.-]*){1,3}$/.test(candidate)) {
+            return false;
+          }
+
+          const words = this._normalizeContactText(candidate).split(' ');
+          const roleWords = new Set(
+            [...role.searchTerms.matchAll(/"([^"]+)"/g)]
+              .flatMap(match => this._normalizeContactText(match[1]).split(' '))
+          );
+          const jobTitleWords = new Set([
+            'costa', 'rica', 'manager', 'jefe', 'gerente', 'supervisor', 'supervisora',
+            'coordinador', 'coordinadora', 'director', 'directora', 'head', 'chief',
+            'engineer', 'ingeniero', 'ingeniera', 'analyst', 'analista', 'technician',
+            'tecnico', 'tecnica', 'president', 'presidente', 'encargado', 'encargada',
+            'plant', 'planta', 'operations', 'operaciones', 'maintenance', 'mantenimiento',
+            'safety', 'seguridad', 'occupational', 'salud', 'ocupacional', 'logistics',
+            'logistica', 'warehouse', 'bodega', 'facility', 'facilities', 'health',
+            'grupo', 'group', 'equipo', 'team', 'company', 'empresa', 'corporation',
+            'corporacion', 'supply', 'chain', 'hiring', 'jobs', 'job', 'careers',
+            'career', 'press', 'news', 'contact', 'contacto', 'official', 'oficial'
+          ]);
+          const companyWords = new Set(this._normalizeContactText(companyName).split(' '));
+          const normalizedCandidate = this._normalizeContactText(candidate);
+          return normalizedCandidate !== this._normalizeContactText(companyName) &&
+            !words.some(word => roleWords.has(word) || jobTitleWords.has(word)) &&
+            !words.every(word => companyWords.has(word));
+        },
+
+        _parseContactPerson(result, role, companyName) {
+          const linkedinPerson = Services.SearchEngine.parseLinkedInPerson(result);
+          if (linkedinPerson && this._isPlausibleContactName(linkedinPerson.nombre, role, companyName)) {
+            return linkedinPerson;
+          }
+
+          const title = String(result.title || '').replace(/\s*\|\s*LinkedIn.*$/i, '').trim();
+          const segments = title.split(/\s+(?:[-–—|])\s+|,\s+/);
+          const name = segments.find(segment =>
+            this._isPlausibleContactName(segment, role, companyName)
+          );
+          return name ? { nombre: name.trim(), linkedin: '' } : null;
         },
 
         _extractJson(rawText, expectArray = true) {
@@ -1172,7 +1318,16 @@
             throw new Error('Tu API Key no tiene modelos compatibles.');
           }
 
-          const preferredOrder = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+          const preferredOrder = [
+            'gemini-3.5-flash-lite',
+            'gemini-3.8-flash',
+            'gemini-4-neon',
+            'gemini-helium',
+            'gemini-3.6-flash',
+            'gemini-3-flash',
+            'gemini-2.5-flash',
+            'gemini-2.0-flash'
+          ];
           allModels.sort((a, b) => {
             const ia = preferredOrder.findIndex(p => a.startsWith(p));
             const ib = preferredOrder.findIndex(p => b.startsWith(p));
@@ -1241,6 +1396,37 @@
           }
         },
 
+        async _callGeminiWithFallback(prompt, { apiKey, model, useSearch = false }) {
+          let candidates = [
+            model,
+            ...(Store.aiSettings.availableModels || []).filter(candidate => candidate !== model)
+          ].filter(Boolean).slice(0, 3);
+          const attempted = new Set();
+          let refreshed = false;
+          let lastErr = null;
+          for (let attempt = 0; attempt < 6; attempt++) {
+            const candidate = candidates.find(name => !attempted.has(name));
+            if (!candidate) break;
+            attempted.add(candidate);
+            try {
+              const result = await this._callGeminiOnce(prompt, { apiKey, model: candidate, useSearch });
+              if (candidate !== Store.aiSettings.model && Store.aiSettings.apiKey === apiKey) {
+                Store.aiSettings.model = candidate;
+                Store.saveAll();
+              }
+              return { ...result, model: candidate };
+            } catch (err) {
+              lastErr = err;
+              if (err.status === 401 || err.status === 403) throw err;
+              if (err.status === 404 && !refreshed) {
+                refreshed = true;
+                candidates = await this.discoverModels(apiKey);
+              }
+            }
+          }
+          throw lastErr || new Error('Gemini no respondió.');
+        },
+
         async extractJSONWithGemini(prompt, strictGrounding = false) {
           const { apiKey } = Store.aiSettings;
           if (!apiKey) throw new Error('NO_API_KEY');
@@ -1249,22 +1435,12 @@
             await this.discoverModels(apiKey);
           }
 
-          const candidates = [
-            Store.aiSettings.model,
-            ...(Store.aiSettings.availableModels || []).filter(m => m !== Store.aiSettings.model)
-          ].filter(Boolean);
-
-          let lastErr = null;
-          for (const model of candidates.slice(0, 3)) {
-            try {
-              // NUNCA apagar grounding silenciosamente si strictGrounding es true
-              return await this._callGeminiOnce(prompt, { apiKey, model, useSearch: strictGrounding });
-            } catch (err) {
-              lastErr = err;
-              if (err.status === 401 || err.status === 403) throw err;
-            }
-          }
-          throw lastErr || new Error('Gemini no respondió.');
+          // Mantiene el modelo configurado primero y no desactiva grounding al probar alternativas.
+          return this._callGeminiWithFallback(prompt, {
+            apiKey,
+            model: Store.aiSettings.model,
+            useSearch: strictGrounding
+          });
         },
 
         async testConnections(settings) {
@@ -1279,8 +1455,12 @@
           }
           if (settings.apiKey) {
             const models = await this.discoverModels(settings.apiKey);
-            await this._callGeminiOnce('{"ok": true}', { apiKey: settings.apiKey, model: models[0], useSearch: false });
-            results.push(`Gemini (${models[0]}): OK`);
+            const geminiResult = await this._callGeminiWithFallback('{"ok": true}', {
+              apiKey: settings.apiKey,
+              model: models[0],
+              useSearch: false
+            });
+            results.push(`Gemini (${geminiResult.model}): OK`);
           }
           if (!results.length) {
             const r = await Services.SearchEngine.tavilySearch('zona franca Costa Rica', 2);
@@ -1303,60 +1483,124 @@
             ? [keyword.trim()]
             : (subsector !== 'Todos'
                 ? (Config.SUBSECTOR_SEARCH_TERMS[subsector] || [subsector])
-                : ['centro de distribucion bodega', 'planta industrial fabrica', 'agroindustria empacadora']);
+                : ['planta de manufactura dispositivos medicos', 'centro de distribucion bodega logistica', 'planta de alimentos agroindustria']);
+          const includeFreeZoneGuides = subsector === 'Todos' ||
+            Config.FREE_ZONE_SUBSECTORS.includes(subsector) ||
+            /\b(zonas?\s+francas?|free\s+zones?)\b/i.test(keyword);
 
           let added = 0;
           let skipped = 0;
           let engineUsed = '';
+          let webResults = [];
+          let placesError = null;
+          const searchErrors = [];
+          const buyerProfile = Config.INDUSTRIAL_BUYER_PROFILE;
+          const searchQueries = [
+            `${termCandidates[0]} empresas ${buyerProfile} ${locParts} telefono contacto`,
+            ...(includeFreeZoneGuides
+              ? Config.FREE_ZONE_GUIDE_SEARCHES.map(query => `${query} ${locParts}`)
+              : [])
+          ];
+          const hasResults = results => {
+            const knownUrls = new Set(webResults.map(result => result.url).filter(Boolean));
+            results.forEach(result => {
+              if (!result.url || !knownUrls.has(result.url)) {
+                webResults.push(result);
+                if (result.url) knownUrls.add(result.url);
+              }
+            });
+          };
+          let hasMapResults = false;
 
           // 1) Ruta prioritaria: Google Maps REAL vía Serper.dev
           if (Store.aiSettings.serperApiKey?.trim()) {
-            engineUsed = 'Google Maps (Serper)';
             const allPlaces = [];
-            for (const term of termCandidates) {
-              const places = await Services.SearchEngine.serperPlaces(`${term} ${locParts}`);
-              allPlaces.push(...places);
+            try {
+              for (const term of termCandidates) {
+                const places = await Services.SearchEngine.serperPlaces(`${term} ${locParts}`);
+                allPlaces.push(...places);
+              }
+            } catch (err) {
+              placesError = err;
             }
 
-            for (const p of allPlaces) {
-              if (!p.title) continue;
-              const loc = Services.SearchEngine.inferLocationFromAddress(p.address, province, canton);
-              const ok = Store.addCompany({
-                empresa: p.title.trim(),
-                provincia: loc.provincia,
-                canton: loc.canton,
-                subsector: subsector !== 'Todos' ? subsector : (p.category || Config.SUBSECTORS[0]),
-                telefono: p.phone || '',
-                correo: '',
-                web: p.website || '',
-                direccion: p.address || '',
-                estado: 'Nuevo',
-                asesor: '',
-                productoInteres: 'Equipos de izaje, traslado de carga y seguridad industrial',
-                notas: p.category ? `Categoría Google Maps: ${p.category}` : '',
-                fuentes: p.mapsUrl ? [{ title: 'Google Maps', url: p.mapsUrl }] : []
-              });
-              if (ok) added++; else skipped++;
+            if (allPlaces.length) {
+              hasMapResults = true;
+              engineUsed = 'Google Maps (Serper)';
+              for (const p of allPlaces) {
+                if (!p.title) continue;
+                const loc = Services.SearchEngine.inferLocationFromAddress(p.address, province, canton);
+                const ok = Store.addCompany({
+                  empresa: p.title.trim(),
+                  provincia: loc.provincia,
+                  canton: loc.canton,
+                  subsector: subsector !== 'Todos' ? subsector : (p.category || Config.SUBSECTORS[0]),
+                  telefono: p.phone || '',
+                  correo: '',
+                  web: p.website || '',
+                  direccion: p.address || '',
+                  estado: 'Nuevo',
+                  asesor: '',
+                  productoInteres: Config.PRODUCTS_SERVICES_LABEL,
+                  notas: p.category ? `Categoría Google Maps: ${p.category}` : '',
+                  fuentes: p.mapsUrl ? [{ title: 'Google Maps', url: p.mapsUrl }] : []
+                });
+                if (ok) added++; else skipped++;
+              }
+              if (!includeFreeZoneGuides) return { added, skipped, engineUsed };
             }
-            return { added, skipped, engineUsed };
+
+            for (const query of searchQueries) {
+              try {
+                hasResults(await Services.SearchEngine.serperSearch(query, 8));
+              } catch (err) {
+                searchErrors.push(`Serper: ${err.message}`);
+              }
+            }
+            if (webResults.length) {
+              engineUsed = includeFreeZoneGuides
+                ? `${hasMapResults ? 'Google Maps + ' : ''}Google Search + Directorios (Serper)`
+                : 'Google Search (Serper)';
+            }
           }
 
-          // 2) Ruta alternativa: Tavily Web Search REAL (+ Gemini como extractor estricto sin inventar)
-          engineUsed = 'Web Search (Tavily)';
-          const query = `${termCandidates[0]} empresas ${locParts} telefono contacto`;
-          const webResults = await Services.SearchEngine.tavilySearch(query, 10);
+          // 2) Usa Tavily como respaldo y consulta las guías sectoriales seleccionadas.
+          if (!webResults.length) {
+            for (const query of searchQueries) {
+              try {
+                hasResults(await Services.SearchEngine.tavilySearch(query, 8));
+              } catch (err) {
+                searchErrors.push(`Tavily: ${err.message}`);
+              }
+            }
+            if (webResults.length) {
+              engineUsed = includeFreeZoneGuides
+                ? `${hasMapResults ? 'Google Maps + ' : ''}Web Search + Directorios (Tavily)`
+                : 'Web Search (Tavily)';
+            }
+          }
 
           if (!webResults.length) {
+            if (hasMapResults) {
+              const searchWarning = searchErrors.length
+                ? `No se pudieron consultar algunas guías web: ${[...new Set(searchErrors)].join(' | ')}`
+                : '';
+              return { added, skipped, engineUsed, searchWarning };
+            }
+            if (searchErrors.length) {
+              const mapError = placesError ? `Google Maps: ${placesError.message}. ` : '';
+              throw new Error(`${mapError}No se pudieron consultar las fuentes web: ${[...new Set(searchErrors)].join(' | ')}`);
+            }
             throw new Error('No se encontraron resultados web reales para esta zona/subsector.');
           }
 
           if (Store.aiSettings.apiKey?.trim()) {
             const context = webResults.map((r, i) => `[${i + 1}] ${r.title} (${r.url})\n${r.snippet}`).join('\n\n');
-            const prompt = `A partir ÚNICAMENTE de estos resultados reales de búsqueda web sobre empresas en ${locParts}:
+            const prompt = `A partir ÚNICAMENTE de estos resultados reales de búsqueda web sobre empresas en ${locParts}, prioriza empresas con operaciones físicas de manufactura, producción, almacenamiento, logística o manejo de carga que puedan requerir ${Config.PRODUCTS_SERVICES_LABEL}:
 ---
 ${context}
 ---
-Extrae las empresas REALES que operan en ${locParts} (no extraigas directorios como Páginas Amarillas ni portales de noticias como empresas).
+Extrae empresas REALES que operan en ${locParts}. Puedes usar AZOFRAS y PROCOMER como fuentes para identificar empresas afiliadas o registradas en zonas francas, incluidas las zonas francas especiales; nunca registres los directorios, cámaras o portales como empresas. No incluyas portales de noticias.
 Devuelve ÚNICAMENTE un arreglo JSON válido con las claves:
 empresa, provincia, canton, subsector, telefono, correo, web, direccion.
 Regla estricta: si un dato (teléfono, correo, web) NO aparece en los resultados de arriba, deja "".`;
@@ -1378,7 +1622,7 @@ Regla estricta: si un dato (teléfono, correo, web) NO aparece en los resultados
                 direccion: item.direccion || '',
                 estado: 'Nuevo',
                 asesor: '',
-                productoInteres: 'Equipos de izaje, traslado de carga y seguridad industrial',
+                productoInteres: Config.PRODUCTS_SERVICES_LABEL,
                 notas: 'Extraída de búsqueda web real',
                 fuentes: webResults.slice(0, 3).map(r => ({ title: r.title, url: r.url }))
               });
@@ -1388,7 +1632,7 @@ Regla estricta: si un dato (teléfono, correo, web) NO aparece en los resultados
             // Extracción determinista directa sin Gemini
             webResults.forEach(r => {
               const titleClean = r.title.split(/\s+[-|–]\s+/)[0].trim();
-              if (!titleClean || /paginas amarillas|directorios|linkedin|facebook/i.test(titleClean)) return;
+              if (!titleClean || /p[aá]ginas amarillas|directorios?|linkedin|facebook|azofras|procomer|cinde|gu[ií]as? industriales?/i.test(titleClean)) return;
               const phones = Services.SearchEngine.extractCRPhones(r.snippet);
               const emails = Services.SearchEngine.extractEmails(r.snippet);
               const ok = Store.addCompany({
@@ -1402,54 +1646,214 @@ Regla estricta: si un dato (teléfono, correo, web) NO aparece en los resultados
                 direccion: '',
                 estado: 'Nuevo',
                 asesor: '',
-                productoInteres: 'Equipos de izaje, traslado de carga y seguridad industrial',
-                notas: 'Extraída de búsqueda web real (Tavily)',
+                productoInteres: Config.PRODUCTS_SERVICES_LABEL,
+                notas: `Extraída de búsqueda web real (${engineUsed})`,
                 fuentes: [{ title: r.title, url: r.url }]
               });
               if (ok) added++; else skipped++;
             });
           }
 
-          return { added, skipped, engineUsed };
+          const searchWarning = searchErrors.length
+            ? `Algunas búsquedas de fuentes industriales no estuvieron disponibles: ${[...new Set(searchErrors)].join(' | ')}`
+            : '';
+          return { added, skipped, engineUsed, searchWarning };
+        },
+
+        async searchCompany({ companyName, province, canton, subsector }) {
+          const cleanName = companyName.trim();
+          const normalizedQuery = cleanName
+            .replace(/\([^)]*\)/g, '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+          if (!normalizedQuery) {
+            throw new Error('Escribe un nombre de empresa válido.');
+          }
+          const location = [
+            canton !== 'Todos' ? canton : '',
+            province !== 'Todas' ? province : '',
+            'Costa Rica'
+          ].filter(Boolean).join(', ');
+          const matchesCompany = title => {
+            const normalizedTitle = String(title || '')
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, ' ')
+              .trim();
+            return normalizedTitle &&
+              (normalizedTitle.includes(normalizedQuery) || normalizedQuery.includes(normalizedTitle));
+          };
+
+          let result = null;
+          let engineUsed = '';
+          const searchErrors = [];
+          let successfulSearches = 0;
+          const searchForMatch = async (engine, search) => {
+            try {
+              const results = await search();
+              successfulSearches++;
+              const match = results.find(item => matchesCompany(item.title));
+              if (match) {
+                result = match;
+                engineUsed = engine;
+              }
+            } catch (err) {
+              searchErrors.push(`${engine}: ${err.message}`);
+            }
+          };
+
+          if (Store.aiSettings.serperApiKey?.trim()) {
+            await searchForMatch(
+              'Google Maps (Serper)',
+              () => Services.SearchEngine.serperPlaces(`"${cleanName}" ${location}`)
+            );
+            if (!result) {
+              await searchForMatch(
+                'Google Search (Serper)',
+                () => Services.SearchEngine.serperSearch(`"${cleanName}" ${location} empresa teléfono`, 10)
+              );
+            }
+          }
+
+          if (!result) {
+            await searchForMatch(
+              'Web Search (Tavily)',
+              () => Services.SearchEngine.tavilySearch(`"${cleanName}" ${location} empresa teléfono`, 10)
+            );
+          }
+
+          if (!result) {
+            if (searchErrors.length && successfulSearches === 0) {
+              throw new Error(`No se pudo completar la búsqueda de "${cleanName}". ${searchErrors.join(' | ')}`);
+            }
+            throw new Error(`No se encontró una coincidencia para "${cleanName}" en ${location}.`);
+          }
+
+          const address = result.address || result.snippet || '';
+          const loc = Services.SearchEngine.inferLocationFromAddress(address, province, canton);
+          const phones = Services.SearchEngine.extractCRPhones(result.snippet || '');
+          const emails = Services.SearchEngine.extractEmails(result.snippet || '');
+          const company = Store.addCompany({
+            empresa: result.title.trim(),
+            provincia: loc.provincia,
+            canton: loc.canton,
+            subsector: subsector !== 'Todos' ? subsector : (result.category || Config.SUBSECTORS[0]),
+            telefono: result.phone || phones[0] || '',
+            correo: emails[0] || '',
+            web: Services.SearchEngine.safeUrl(result.website || result.url || ''),
+            direccion: result.address || '',
+            estado: 'Nuevo',
+            asesor: '',
+            productoInteres: Config.PRODUCTS_SERVICES_LABEL,
+            notas: result.category ? `Categoría Google Maps: ${result.category}` : 'Encontrada mediante búsqueda por empresa.',
+            fuentes: result.mapsUrl
+              ? [{ title: 'Google Maps', url: result.mapsUrl }]
+              : [{ title: result.title, url: result.url }].filter(source => source.url)
+          });
+
+          return { added: !!company, companyName: result.title, engineUsed };
         },
 
         /**
-         * PASO 2 REAL: Busca los 3 encargados en LinkedIn + lee la web oficial de la empresa
+         * PASO 2 REAL: Busca los 3 encargados en la web, LinkedIn y el sitio oficial
          */
         async findContactsForCompany(company) {
           const se = Services.SearchEngine;
           const companyClean = company.empresa.replace(/\([^)]*\)/g, '').trim();
 
-          // Ejecutar 4 búsquedas reales en paralelo (3 roles en LinkedIn + contacto corporativo)
+          // Buscar cargos en toda la web, además de LinkedIn, y datos generales de contacto.
           const queries = {
-            mantenimiento: `site:linkedin.com/in/ ("Mantenimiento" OR "Maintenance") "${companyClean}" Costa Rica`,
-            operaciones: `site:linkedin.com/in/ ("Operaciones" OR "Planta" OR "Logística" OR "Bodega" OR "Operations") "${companyClean}" Costa Rica`,
-            seguridad: `site:linkedin.com/in/ ("Salud Ocupacional" OR "Seguridad Ocupacional" OR "EHS" OR "HSE" OR "SSO") "${companyClean}" Costa Rica`,
-            general: `"${companyClean}" Costa Rica contacto correo telefono`
+            mantenimiento: `(${Config.ROLE_DEFINITIONS.find(role => role.key === 'mantenimiento').searchTerms}) "${companyClean}" Costa Rica`,
+            operaciones: `(${Config.ROLE_DEFINITIONS.find(role => role.key === 'operaciones').searchTerms}) "${companyClean}" Costa Rica`,
+            seguridad: `(${Config.ROLE_DEFINITIONS.find(role => role.key === 'seguridad').searchTerms}) "${companyClean}" Costa Rica`,
+            general: `"${companyClean}" Costa Rica (contacto OR teléfono OR correo OR email OR phone)`
           };
 
-          const [resMant, resOper, resSeg, resGen, webText] = await Promise.all([
-            se.webSearch(queries.mantenimiento, 4).catch(() => []),
-            se.webSearch(queries.operaciones, 4).catch(() => []),
-            se.webSearch(queries.seguridad, 4).catch(() => []),
-            se.webSearch(queries.general, 5).catch(() => []),
+          const [searchData, webText] = await Promise.all([
+            Promise.all(Object.entries(queries).map(async ([key, query]) => {
+              try {
+                const results = await se.webSearch(query, 8);
+                return { key, results, error: '', warning: results.searchWarning || '' };
+              } catch (err) {
+                return { key, results: [], error: err.message || String(err), warning: '' };
+              }
+            })),
             company.web ? se.fetchWebpageText(company.web) : Promise.resolve('')
           ]);
+          const searches = Object.fromEntries(searchData.map(search => [search.key, search]));
+          const searchWarnings = [...new Set(searchData.flatMap(search => [
+            search.error ? `${search.key}: ${search.error}` : '',
+            search.warning
+          ]).filter(Boolean))];
+          const rawMant = searches.mantenimiento.results;
+          const rawOper = searches.operaciones.results;
+          const rawSeg = searches.seguridad.results;
+          const rawGen = searches.general.results;
 
-          // Recopilar fuentes reales consultadas
+          if (searchData.every(search => search.error) && !webText) {
+            throw new Error(`Fallaron las búsquedas de encargados para ${company.empresa}: ${searchWarnings.join(' | ')}`);
+          }
+
+          const roleDefinitions = Object.fromEntries(
+            Config.ROLE_DEFINITIONS.map(role => [role.key, role])
+          );
+          const officialSiteResult = company.web && webText
+            ? { title: company.empresa, url: company.web, snippet: webText }
+            : null;
+          const filterRoleResults = (results, role) => {
+            const matches = results.filter(result =>
+              this._contactCompanyMatches(result, companyClean) &&
+              this._contactRoleMatches(result, role)
+            );
+            if (officialSiteResult && this._contactRoleMatches(officialSiteResult, role)) {
+              matches.push(officialSiteResult);
+            }
+            return matches;
+          };
+          const resMant = filterRoleResults(rawMant, roleDefinitions.mantenimiento);
+          const resOper = filterRoleResults(rawOper, roleDefinitions.operaciones);
+          const resSeg = filterRoleResults(rawSeg, roleDefinitions.seguridad);
+          const resGen = rawGen.filter(result => this._contactCompanyMatches(result, companyClean));
+          if (officialSiteResult) resGen.push(officialSiteResult);
+
           const allSources = [...resMant, ...resOper, ...resSeg, ...resGen]
             .filter(r => r.url)
-            .slice(0, 10)
+            .slice(0, 15)
             .map(r => ({ title: r.title || r.url, url: r.url }));
 
           if (company.web) {
             allSources.unshift({ title: 'Sitio Web Oficial', url: company.web });
           }
 
-          // Extracción determinista real (LinkedIn + Emails + Teléfonos CR)
-          const mantPerson = resMant.map(r => se.parseLinkedInPerson(r)).find(Boolean);
-          const operPerson = resOper.map(r => se.parseLinkedInPerson(r)).find(Boolean);
-          const segPerson = resSeg.map(r => se.parseLinkedInPerson(r)).find(Boolean);
+          const findPerson = (results, role) => results
+            .map(result => {
+              const person = this._parseContactPerson(result, role, companyClean);
+              if (!person) return null;
+              const titleOnly = { ...result, snippet: '' };
+              const score = (se.safeUrl(person.linkedin) ? 2 : 0) +
+                (this._contactCompanyMatches(titleOnly, companyClean) ? 2 : 0) +
+                (this._contactRoleMatches(titleOnly, role) ? 2 : 0);
+              return {
+                result,
+                person: {
+                  ...person,
+                  perfil: person.linkedin ? '' : se.safeUrl(result.url)
+                },
+                score
+              };
+            })
+            .filter(Boolean)
+            .sort((a, b) => b.score - a.score)[0] || null;
+          const mantCandidate = findPerson(resMant, roleDefinitions.mantenimiento);
+          const operCandidate = findPerson(resOper, roleDefinitions.operaciones);
+          const segCandidate = findPerson(resSeg, roleDefinitions.seguridad);
+          const mantPerson = mantCandidate?.person;
+          const operPerson = operCandidate?.person;
+          const segPerson = segCandidate?.person;
 
           const rawTextCombined = [
             webText,
@@ -1463,11 +1867,11 @@ Regla estricta: si un dato (teléfono, correo, web) NO aparece en los resultados
           let aiParsed = {};
           if (Store.aiSettings.apiKey?.trim()) {
             const evidenceText = [
-              `=== RESULTADOS LINKEDIN MANTENIMIENTO ===`,
+              `=== RESULTADOS WEB MANTENIMIENTO ===`,
               ...resMant.map(r => `- ${r.title} | ${r.url} | ${r.snippet}`),
-              `=== RESULTADOS LINKEDIN OPERACIONES ===`,
+              `=== RESULTADOS WEB OPERACIONES ===`,
               ...resOper.map(r => `- ${r.title} | ${r.url} | ${r.snippet}`),
-              `=== RESULTADOS LINKEDIN SEGURIDAD OCUPACIONAL ===`,
+              `=== RESULTADOS WEB SEGURIDAD OCUPACIONAL ===`,
               ...resSeg.map(r => `- ${r.title} | ${r.url} | ${r.snippet}`),
               `=== RESULTADOS CONTACTO GENERAL ===`,
               ...resGen.map(r => `- ${r.title} | ${r.url} | ${r.snippet}`),
@@ -1477,7 +1881,7 @@ Regla estricta: si un dato (teléfono, correo, web) NO aparece en los resultados
             const prompt = `Analiza ÚNICAMENTE la siguiente evidencia real recolectada de internet sobre "${company.empresa}" en Costa Rica:
 ${evidenceText}
 
-Extrae los encargados de Mantenimiento, Operaciones y Seguridad Ocupacional, y el correo/teléfono general si aparece.
+Extrae los encargados de Mantenimiento, Operaciones y Seguridad Ocupacional, y el correo/teléfono general si aparece. Vincula cada persona con el cargo y la empresa mediante evidencia explícita.
 Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
 {
   "correoGeneral": "",
@@ -1493,6 +1897,7 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
               aiParsed = this._extractJson(text, false);
             } catch (e) {
               console.warn('Extractor Gemini falló, usando extracción determinista:', e);
+              searchWarnings.push(`Extractor IA: ${e.message || String(e)}`);
             }
           }
 
@@ -1502,25 +1907,104 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
             }
             return '';
           };
+          const roleResults = {
+            mantenimiento: resMant,
+            operaciones: resOper,
+            seguridad: resSeg
+          };
+          const rolePeople = {
+            mantenimiento: mantPerson,
+            operaciones: operPerson,
+            seguridad: segPerson
+          };
+          const verifiedEmail = value => {
+            const email = String(value || '').trim().toLowerCase();
+            return foundEmails.includes(email) ? email : '';
+          };
+          const verifiedPhone = value => {
+            const digits = String(value || '').replace(/\D/g, '');
+            return foundPhones.find(phone => phone.replace(/\D/g, '') === digits) || '';
+          };
+          const evidenceContains = (value, results) => {
+            const candidate = this._normalizeContactText(value);
+            return !!candidate && results.some(result =>
+              this._normalizeContactText(`${result.title} ${result.snippet}`).includes(candidate)
+            );
+          };
+          const verifiedAI = {};
+          const roleContacts = {};
+          const roleCandidates = {
+            mantenimiento: mantCandidate,
+            operaciones: operCandidate,
+            seguridad: segCandidate
+          };
+          Config.ROLE_DEFINITIONS.forEach(role => {
+            const results = roleResults[role.key];
+            const candidateResult = roleCandidates[role.key]?.result;
+            const text = candidateResult
+              ? `${candidateResult.title} ${candidateResult.snippet}`
+              : '';
+            const aiPerson = aiParsed?.[role.key] || {};
+            const aiLinkedIn = se.safeUrl(aiPerson.linkedin);
+            const aiEmail = String(aiPerson.correo || '').trim().toLowerCase();
+            const aiPhoneDigits = String(aiPerson.telefono || '').replace(/\D/g, '');
+            roleContacts[role.key] = {
+              emails: se.extractEmails(text),
+              phones: se.extractCRPhones(text)
+            };
+            verifiedAI[role.key] = {
+              nombre: this._isPlausibleContactName(aiPerson.nombre, role, companyClean) &&
+                evidenceContains(aiPerson.nombre, results) ? aiPerson.nombre : '',
+              telefono: roleContacts[role.key].phones.find(phone =>
+                phone.replace(/\D/g, '') === aiPhoneDigits
+              ) || '',
+              correo: roleContacts[role.key].emails.includes(aiEmail) ? aiEmail : '',
+              linkedin: results.some(result => result.url === aiLinkedIn) ? aiLinkedIn : ''
+            };
+          });
+          const verifiedGeneralEmail = verifiedEmail(aiParsed?.correoGeneral);
+          const verifiedGeneralPhone = verifiedPhone(aiParsed?.telefonoGeneral);
+
+          const previousContacts = {};
+          Config.ROLE_DEFINITIONS.forEach(role => {
+            const saved = company.encargados[role.key] || {};
+            const hasSavedName = !!String(saved.nombre || '').trim();
+            const validSavedName = this._isPlausibleContactName(saved.nombre, role, companyClean);
+            const savedPhoneDigits = String(saved.telefono || '').replace(/\D/g, '');
+            const profileDigits = String(saved.perfil || '').replace(/\D/g, '');
+            const phoneAppearsInProfileUrl = savedPhoneDigits.length >= 8 &&
+              profileDigits.includes(savedPhoneDigits);
+
+            previousContacts[role.key] = {
+              nombre: validSavedName ? saved.nombre : '',
+              telefono: phoneAppearsInProfileUrl ? '' : saved.telefono,
+              correo: saved.correo,
+              linkedin: !hasSavedName || validSavedName ? saved.linkedin : '',
+              perfil: !hasSavedName || validSavedName ? saved.perfil : ''
+            };
+          });
 
           const updatedEncargados = {
             mantenimiento: {
-              nombre: pick(aiParsed?.mantenimiento?.nombre, mantPerson?.nombre, company.encargados.mantenimiento.nombre),
-              telefono: pick(aiParsed?.mantenimiento?.telefono, company.encargados.mantenimiento.telefono),
-              correo: pick(aiParsed?.mantenimiento?.correo, company.encargados.mantenimiento.correo),
-              linkedin: pick(se.safeUrl(aiParsed?.mantenimiento?.linkedin), mantPerson?.linkedin, company.encargados.mantenimiento.linkedin)
+              nombre: pick(previousContacts.mantenimiento.nombre, mantPerson?.nombre, verifiedAI.mantenimiento.nombre),
+              telefono: pick(previousContacts.mantenimiento.telefono, roleContacts.mantenimiento.phones[0], verifiedAI.mantenimiento.telefono),
+              correo: pick(previousContacts.mantenimiento.correo, roleContacts.mantenimiento.emails[0], verifiedAI.mantenimiento.correo),
+              linkedin: pick(previousContacts.mantenimiento.linkedin, mantPerson?.linkedin, verifiedAI.mantenimiento.linkedin),
+              perfil: pick(previousContacts.mantenimiento.perfil, mantPerson?.perfil)
             },
             operaciones: {
-              nombre: pick(aiParsed?.operaciones?.nombre, operPerson?.nombre, company.encargados.operaciones.nombre),
-              telefono: pick(aiParsed?.operaciones?.telefono, company.encargados.operaciones.telefono),
-              correo: pick(aiParsed?.operaciones?.correo, company.encargados.operaciones.correo),
-              linkedin: pick(se.safeUrl(aiParsed?.operaciones?.linkedin), operPerson?.linkedin, company.encargados.operaciones.linkedin)
+              nombre: pick(previousContacts.operaciones.nombre, operPerson?.nombre, verifiedAI.operaciones.nombre),
+              telefono: pick(previousContacts.operaciones.telefono, roleContacts.operaciones.phones[0], verifiedAI.operaciones.telefono),
+              correo: pick(previousContacts.operaciones.correo, roleContacts.operaciones.emails[0], verifiedAI.operaciones.correo),
+              linkedin: pick(previousContacts.operaciones.linkedin, operPerson?.linkedin, verifiedAI.operaciones.linkedin),
+              perfil: pick(previousContacts.operaciones.perfil, operPerson?.perfil)
             },
             seguridad: {
-              nombre: pick(aiParsed?.seguridad?.nombre, segPerson?.nombre, company.encargados.seguridad.nombre),
-              telefono: pick(aiParsed?.seguridad?.telefono, company.encargados.seguridad.telefono),
-              correo: pick(aiParsed?.seguridad?.correo, company.encargados.seguridad.correo),
-              linkedin: pick(se.safeUrl(aiParsed?.seguridad?.linkedin), segPerson?.linkedin, company.encargados.seguridad.linkedin)
+              nombre: pick(previousContacts.seguridad.nombre, segPerson?.nombre, verifiedAI.seguridad.nombre),
+              telefono: pick(previousContacts.seguridad.telefono, roleContacts.seguridad.phones[0], verifiedAI.seguridad.telefono),
+              correo: pick(previousContacts.seguridad.correo, roleContacts.seguridad.emails[0], verifiedAI.seguridad.correo),
+              linkedin: pick(previousContacts.seguridad.linkedin, segPerson?.linkedin, verifiedAI.seguridad.linkedin),
+              perfil: pick(previousContacts.seguridad.perfil, segPerson?.perfil)
             }
           };
 
@@ -1535,14 +2019,20 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
           }
 
           Store.updateCompany(company.id, {
-            correo: pick(company.correo, aiParsed?.correoGeneral, foundEmails[0]),
-            telefono: pick(company.telefono, aiParsed?.telefonoGeneral, foundPhones[0]),
+            correo: pick(company.correo, foundEmails[0], verifiedGeneralEmail),
+            telefono: pick(company.telefono, foundPhones[0], verifiedGeneralPhone),
             encargados: updatedEncargados,
             fuentes: uniqueSources.slice(0, 12),
             contactsFetchedAt: new Date().toLocaleString('es-CR')
           });
 
-          return updatedEncargados;
+          return {
+            contactsFound: Config.ROLE_DEFINITIONS.filter(role =>
+              updatedEncargados[role.key].nombre
+            ).length,
+            sourceCount: uniqueSources.length,
+            searchWarnings
+          };
         }
       },
 
@@ -1562,16 +2052,19 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
             row['Mantenimiento - Teléfono'] = c.encargados?.mantenimiento?.telefono || '';
             row['Mantenimiento - Correo'] = c.encargados?.mantenimiento?.correo || '';
             row['Mantenimiento - LinkedIn'] = c.encargados?.mantenimiento?.linkedin || Services.AIService.buildLinkedInRoleUrl(c.empresa, Config.ROLE_DEFINITIONS[0]);
+            row['Mantenimiento - Perfil'] = c.encargados?.mantenimiento?.perfil || '';
 
             row['Operaciones - Nombre'] = c.encargados?.operaciones?.nombre || '';
             row['Operaciones - Teléfono'] = c.encargados?.operaciones?.telefono || '';
             row['Operaciones - Correo'] = c.encargados?.operaciones?.correo || '';
             row['Operaciones - LinkedIn'] = c.encargados?.operaciones?.linkedin || Services.AIService.buildLinkedInRoleUrl(c.empresa, Config.ROLE_DEFINITIONS[1]);
+            row['Operaciones - Perfil'] = c.encargados?.operaciones?.perfil || '';
 
             row['Seguridad Ocupacional - Nombre'] = c.encargados?.seguridad?.nombre || '';
             row['Seguridad Ocupacional - Teléfono'] = c.encargados?.seguridad?.telefono || '';
             row['Seguridad Ocupacional - Correo'] = c.encargados?.seguridad?.correo || '';
             row['Seguridad Ocupacional - LinkedIn'] = c.encargados?.seguridad?.linkedin || Services.AIService.buildLinkedInRoleUrl(c.empresa, Config.ROLE_DEFINITIONS[2]);
+            row['Seguridad Ocupacional - Perfil'] = c.encargados?.seguridad?.perfil || '';
 
             return row;
           });
@@ -1642,19 +2135,22 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
                       nombre: String(r['Mantenimiento - Nombre'] || '').trim(),
                       telefono: String(r['Mantenimiento - Teléfono'] || '').trim(),
                       correo: String(r['Mantenimiento - Correo'] || '').trim(),
-                      linkedin: Services.SearchEngine.safeUrl(String(r['Mantenimiento - LinkedIn'] || ''))
+                      linkedin: Services.SearchEngine.safeUrl(String(r['Mantenimiento - LinkedIn'] || '')),
+                      perfil: Services.SearchEngine.safeUrl(String(r['Mantenimiento - Perfil'] || ''))
                     },
                     operaciones: {
                       nombre: String(r['Operaciones - Nombre'] || '').trim(),
                       telefono: String(r['Operaciones - Teléfono'] || '').trim(),
                       correo: String(r['Operaciones - Correo'] || '').trim(),
-                      linkedin: Services.SearchEngine.safeUrl(String(r['Operaciones - LinkedIn'] || ''))
+                      linkedin: Services.SearchEngine.safeUrl(String(r['Operaciones - LinkedIn'] || '')),
+                      perfil: Services.SearchEngine.safeUrl(String(r['Operaciones - Perfil'] || ''))
                     },
                     seguridad: {
                       nombre: String(r['Seguridad Ocupacional - Nombre'] || '').trim(),
                       telefono: String(r['Seguridad Ocupacional - Teléfono'] || '').trim(),
                       correo: String(r['Seguridad Ocupacional - Correo'] || '').trim(),
-                      linkedin: Services.SearchEngine.safeUrl(String(r['Seguridad Ocupacional - LinkedIn'] || ''))
+                      linkedin: Services.SearchEngine.safeUrl(String(r['Seguridad Ocupacional - LinkedIn'] || '')),
+                      perfil: Services.SearchEngine.safeUrl(String(r['Seguridad Ocupacional - Perfil'] || ''))
                     }
                   }
                 };
@@ -1732,7 +2228,9 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
         if (hasSerper) {
           dot.className = 'fa-solid fa-circle text-[8px] text-emerald-400';
           badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-          badge.textContent = hasGemini ? 'Motor: Google Maps (Serper) + Gemini' : 'Motor: Google Maps (Serper)';
+          badge.textContent = hasGemini
+            ? 'Motor: Serper + Tavily (respaldo) + Gemini'
+            : 'Motor: Serper + Tavily (respaldo)';
         } else if (hasTavily) {
           dot.className = 'fa-solid fa-circle text-[8px] text-sky-400';
           badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
@@ -1974,12 +2472,47 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
           });
           Store.pagination.page = 1;
           this.renderAll();
-          this.toast(`[${res.engineUsed}] ${res.added} empresas reales agregadas (${res.skipped} ya existían).`, 'success');
+          const message = `[${res.engineUsed}] ${res.added} empresas reales agregadas (${res.skipped} ya existían).`;
+          this.toast(res.searchWarning ? `${message} ${res.searchWarning}` : message, res.searchWarning ? 'warning' : 'success');
         } catch (err) {
           this.toast(err.message || 'Error al buscar empresas reales.', 'error');
         } finally {
           btn.disabled = false;
           btn.innerHTML = `<i class="fa-solid fa-magnifying-glass-location"></i> Buscar Empresas Reales`;
+        }
+      },
+
+      async handleSearchCompany() {
+        const input = document.getElementById('companySearchInput');
+        const btn = document.getElementById('btnSearchCompany');
+        const companyName = input.value.trim();
+        if (!companyName) {
+          this.toast('Escribe el nombre de la empresa que deseas buscar.', 'warning');
+          input.focus();
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Buscando empresa...`;
+        try {
+          const result = await Services.AIService.searchCompany({
+            companyName,
+            province: Store.filters.province,
+            canton: Store.filters.canton,
+            subsector: Store.filters.subsector
+          });
+          Store.pagination.page = 1;
+          this.renderAll();
+          if (result.added) {
+            this.toast(`[${result.engineUsed}] ${result.companyName} agregada a la lista.`, 'success');
+          } else {
+            this.toast(`${result.companyName} ya existe en la lista.`, 'warning');
+          }
+        } catch (err) {
+          this.toast(err.message || 'Error al buscar la empresa.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-building-circle-check"></i> Buscar Empresa`;
         }
       },
 
@@ -1992,7 +2525,7 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
           return;
         }
 
-        if (!confirm(`Se consultarán LinkedIn y sitios web oficiales para ${targets.length} empresas visibles. ¿Deseas continuar?`)) {
+        if (!confirm(`Se consultarán buscadores web, LinkedIn y sitios oficiales para ${targets.length} empresas visibles. ¿Deseas continuar?`)) {
           return;
         }
 
@@ -2008,13 +2541,21 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
 
         let done = 0;
         let errors = 0;
+        let partialSearches = 0;
+        let contactsFound = 0;
+        const searchWarnings = new Set();
         for (const comp of targets) {
-          textEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Buscando en LinkedIn y web de <strong>${this.escape(comp.empresa)}</strong>...`;
+          textEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Buscando en la web y LinkedIn de <strong>${this.escape(comp.empresa)}</strong>...`;
           countEl.textContent = `${done} / ${targets.length}`;
           fill.style.width = `${Math.round((done / targets.length) * 100)}%`;
 
           try {
-            await Services.AIService.findContactsForCompany(comp);
+            const result = await Services.AIService.findContactsForCompany(comp);
+            contactsFound += result.contactsFound;
+            if (result.searchWarnings.length) {
+              partialSearches++;
+              result.searchWarnings.forEach(warning => searchWarnings.add(warning));
+            }
           } catch (err) {
             errors++;
             console.error(`Error con ${comp.empresa}:`, err);
@@ -2030,8 +2571,8 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
         fill.style.width = '100%';
         countEl.textContent = `${done} / ${targets.length}`;
         this.toast(
-          `Lote finalizado: ${done - errors} empresas consultadas${errors ? `, ${errors} con error` : ''}.`,
-          errors ? 'warning' : 'success'
+          `Lote finalizado: ${done - errors} empresas consultadas, ${contactsFound} encargados encontrados${partialSearches ? `, ${partialSearches} con avisos del motor: ${[...searchWarnings].join(' ')}` : ''}${errors ? `, ${errors} con error` : ''}.`,
+          errors || partialSearches ? 'warning' : 'success'
         );
 
         setTimeout(() => {
@@ -2111,10 +2652,11 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
 
         document.getElementById('contactsCardsGrid').innerHTML = Config.ROLE_DEFINITIONS.map(role => {
           const st = colorStyles[role.color] || colorStyles.amber;
-          const person = company.encargados?.[role.key] || { nombre: '', telefono: '', correo: '', linkedin: '' };
+          const person = company.encargados?.[role.key] || { nombre: '', telefono: '', correo: '', linkedin: '', perfil: '' };
           const gUrl = Services.AIService.buildGoogleRoleUrl(company.empresa, role);
           const lUrl = Services.AIService.buildLinkedInRoleUrl(company.empresa, role);
           const directLinkedIn = Services.SearchEngine.safeUrl(person.linkedin);
+          const directProfile = Services.SearchEngine.safeUrl(person.perfil);
 
           return `
             <div class="bg-white rounded-xl border ${st.border} shadow-sm overflow-hidden flex flex-col">
@@ -2126,6 +2668,7 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
                   <h5 class="text-xs font-extrabold leading-tight">${role.label}</h5>
                 </div>
                 ${directLinkedIn ? `<a href="${this.escape(directLinkedIn)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold hover:bg-sky-700 shrink-0" title="Abrir perfil real encontrado"><i class="fa-brands fa-linkedin mr-1"></i>Perfil</a>` : ''}
+                ${directProfile ? `<a href="${this.escape(directProfile)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700 shrink-0" title="Abrir fuente del perfil"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Fuente</a>` : ''}
               </div>
 
               <div class="p-4 space-y-3 flex-1">
@@ -2144,6 +2687,10 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
                 <div>
                   <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">URL LinkedIn (Directa)</label>
                   <input id="role_${role.key}_linkedin" type="url" value="${this.escape(person.linkedin || '')}" placeholder="https://www.linkedin.com/in/..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Perfil o fuente directa</label>
+                  <input id="role_${role.key}_perfil" type="url" value="${this.escape(person.perfil || '')}" placeholder="https://..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
                 </div>
               </div>
 
@@ -2169,11 +2716,17 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
         btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Buscando en Web + LinkedIn...`;
 
         try {
-          await Services.AIService.findContactsForCompany(company);
+          const result = await Services.AIService.findContactsForCompany(company);
           const refreshed = Store.getById(company.id);
           this.renderDetailModal(refreshed);
           this.renderAll();
-          this.toast(`Búsqueda real completada para ${company.empresa}.`, 'success');
+          const message = `Búsqueda completada: ${result.contactsFound}/3 encargados con evidencia.`;
+          this.toast(
+            result.searchWarnings.length
+              ? `${message} ${result.searchWarnings.join(' ')}`
+              : message,
+            result.searchWarnings.length ? 'warning' : result.contactsFound ? 'success' : 'info'
+          );
         } catch (err) {
           this.toast(err.message || 'Error consultando encargados.', 'error');
         } finally {
@@ -2192,7 +2745,8 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
             nombre: document.getElementById(`role_${role.key}_nombre`).value.trim(),
             telefono: document.getElementById(`role_${role.key}_telefono`).value.trim(),
             correo: document.getElementById(`role_${role.key}_correo`).value.trim(),
-            linkedin: Services.SearchEngine.safeUrl(document.getElementById(`role_${role.key}_linkedin`).value.trim())
+            linkedin: Services.SearchEngine.safeUrl(document.getElementById(`role_${role.key}_linkedin`).value.trim()),
+            perfil: Services.SearchEngine.safeUrl(document.getElementById(`role_${role.key}_perfil`).value.trim())
           };
         });
 
@@ -2223,7 +2777,7 @@ REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si 
             .map(m => `<option value="${this.escape(m)}">${this.escape(m)}</option>`)
             .join('');
         }
-        modelSelect.value = Store.aiSettings.model || 'gemini-2.5-flash';
+        modelSelect.value = Store.aiSettings.model || 'gemini-3.5-flash-lite';
         document.getElementById('aiUseSearchCheckbox').checked = !!Store.aiSettings.useSearch;
         document.getElementById('aiTestResult').classList.add('hidden');
         document.getElementById('aiModal').classList.remove('hidden');
