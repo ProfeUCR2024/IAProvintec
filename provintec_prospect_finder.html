@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Provintec Prospect Finder | Prospección B2B en 2 Pasos - Costa Rica</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- SheetJS (XLSX) para importación y exportación real de Excel -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            provintec: {
+              dark: '#0F172A',
+              slate: '#1E293B',
+              amber: '#F59E0B',
+              amberHover: '#D97706',
+              light: '#F8FAFC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #E2E8F0;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-toast {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-modal {
+      animation: fadeIn 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER CORPORATIVO ==================== -->
+  <header class="bg-provintec-dark text-white border-b-4 border-provintec-amber sticky top-0 z-30 shadow-lg">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Identidad Provintec -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-provintec-amber text-provintec-dark flex items-center justify-center shadow-md shrink-0">
+            <i class="fa-solid fa-industry text-xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">
+                PROVINTEC <span class="text-provintec-amber">Prospect Finder</span>
+              </h1>
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-amber-400 border border-amber-500/40 px-2 py-0.5 rounded-full">
+                Flujo 2 Pasos · Costa Rica
+              </span>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">
+              1) Descubre empresas reales (Maps + Web) &nbsp;→&nbsp; 2) Extrae encargados de Mantenimiento, Operaciones y Seguridad Ocupacional
+            </p>
+          </div>
+        </div>
+
+        <!-- Acciones Globales -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="UI.openAIModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+            <i id="aiStatusDot" class="fa-solid fa-circle text-[8px] text-amber-400"></i>
+            Motores de Búsqueda e IA
+          </button>
+          <button onclick="UI.openFieldsModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+            <i class="fa-solid fa-sliders text-provintec-amber"></i>
+            Configurar Campos
+          </button>
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+            <i class="fa-solid fa-file-import text-sky-400"></i>
+            Importar
+            <input type="file" id="importInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="Services.ExportService.importFile(event)" />
+          </label>
+          <button onclick="Services.ExportService.exportExcel()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-file-excel"></i>
+            Exportar Excel
+          </button>
+          <button onclick="Services.ExportService.exportCSV()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition cursor-pointer">
+            <i class="fa-solid fa-file-csv"></i>
+            CSV
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- KPIs Rápidos -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Empresas</p>
+          <p id="kpiTotal" class="text-2xl sm:text-3xl font-extrabold text-provintec-dark mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-slate-100 text-provintec-slate flex items-center justify-center">
+          <i class="fa-solid fa-building"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Visibles (Filtro)</p>
+          <p id="kpiFiltered" class="text-2xl sm:text-3xl font-extrabold text-sky-600 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+          <i class="fa-solid fa-filter"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">CEDIS / Logística</p>
+          <p id="kpiCedis" class="text-2xl sm:text-3xl font-extrabold text-provintec-amber mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-provintec-amber flex items-center justify-center">
+          <i class="fa-solid fa-warehouse"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Con Encargados</p>
+          <p id="kpiWithContacts" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel de Control: Paso 1 (Descubrimiento) y Paso 2 (Lote de Encargados) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-provintec-dark flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-provintec-amber text-provintec-dark text-xs font-extrabold flex items-center justify-center">1</span>
+            Descubrimiento Real de Empresas en Costa Rica
+            <span id="activeEngineBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Motor: Web (Tavily)</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Selecciona provincia, cantón, subsector o palabra clave para buscar empresas reales en Google Maps / Web.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="discoverKeywordInput" type="text" placeholder="Palabra clave (ej: zona franca, piña)" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm w-56 focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+          <button onclick="UI.openCompanyModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-provintec-slate hover:bg-provintec-dark text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+            <i class="fa-solid fa-plus"></i>
+            Agregar
+          </button>
+          <button id="btnAISearchCompanies" onclick="UI.handleDiscoverCompanies()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-magnifying-glass-location"></i>
+            Buscar Empresas Reales
+          </button>
+          <button id="btnBatchContacts" onclick="UI.handleBatchFindContacts()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer" title="Consulta los 3 encargados y web oficial para todas las empresas visibles en el filtro actual">
+            <i class="fa-solid fa-users-viewfinder"></i>
+            Buscar Encargados (Visibles)
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de progreso para búsqueda por lote -->
+      <div id="batchProgressBar" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3 space-y-2">
+        <div class="flex items-center justify-between text-xs font-semibold text-sky-900">
+          <span id="batchProgressText"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Procesando empresas...</span>
+          <span id="batchProgressCount">0 / 0</span>
+        </div>
+        <div class="w-full h-2 bg-sky-200 rounded-full overflow-hidden">
+          <div id="batchProgressFill" class="h-full bg-sky-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Filtros Dinámicos -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div>
+          <label for="filterProvince" class="block text-xs font-semibold text-slate-600 mb-1">Provincia</label>
+          <select id="filterProvince" onchange="UI.onProvinceFilterChange()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber focus:border-provintec-amber"></select>
+        </div>
+
+        <div>
+          <label for="filterCanton" class="block text-xs font-semibold text-slate-600 mb-1">Cantón</label>
+          <select id="filterCanton" onchange="UI.onFilterChange()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber focus:border-provintec-amber"></select>
+        </div>
+
+        <div>
+          <label for="filterSubsector" class="block text-xs font-semibold text-slate-600 mb-1">Subsector Industrial</label>
+          <select id="filterSubsector" onchange="UI.onFilterChange()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber focus:border-provintec-amber"></select>
+        </div>
+
+        <div>
+          <label for="filterState" class="block text-xs font-semibold text-slate-600 mb-1">Estado del Lead</label>
+          <select id="filterState" onchange="UI.onFilterChange()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber focus:border-provintec-amber"></select>
+        </div>
+
+        <div>
+          <label for="filterSearch" class="block text-xs font-semibold text-slate-600 mb-1">Búsqueda instantánea en tabla</label>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="filterSearch" type="text" oninput="UI.onFilterChange()" placeholder="Empresa, cantón, encargado..." class="w-full rounded-lg border border-slate-300 bg-slate-50 pl-8 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber focus:border-provintec-amber" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
+        <span id="resultsSummary" class="font-medium text-slate-700">Mostrando 0 empresas</span>
+        <div class="flex items-center gap-4">
+          <button onclick="UI.resetFilters()" class="text-slate-600 hover:text-provintec-amber font-semibold transition cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i>Limpiar filtros
+          </button>
+          <button onclick="UI.restoreInitialData()" class="text-slate-400 hover:text-red-600 font-medium transition cursor-pointer">
+            Restaurar base inicial
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabla de Empresas -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse">
+          <thead id="tableHead" class="bg-provintec-dark text-slate-100 text-[11px] uppercase tracking-wider"></thead>
+          <tbody id="tableBody" class="divide-y divide-slate-200 text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- Estado Vacío -->
+      <div id="emptyState" class="hidden py-14 px-4 text-center">
+        <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+          <i class="fa-solid fa-folder-open text-2xl"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-700">No hay empresas para los filtros seleccionados</h3>
+        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+          Haz clic en <strong>"Buscar Empresas Reales"</strong> para descubrir industrias y CEDIS reales en esta zona, o limpia los filtros.
+        </p>
+      </div>
+
+      <!-- Paginación -->
+      <div id="paginationBar" class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-600">
+        <div class="flex items-center gap-2">
+          <span>Filas por página:</span>
+          <select id="pageSizeSelect" onchange="UI.onPageSizeChange()" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+        <div id="pageInfo" class="font-medium text-slate-700">Página 1 de 1</div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnPrevPage" onclick="UI.changePage(-1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed font-semibold cursor-pointer">
+            <i class="fa-solid fa-chevron-left mr-1"></i>Anterior
+          </button>
+          <button id="btnNextPage" onclick="UI.changePage(1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed font-semibold cursor-pointer">
+            Siguiente<i class="fa-solid fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-provintec-dark text-slate-400 text-xs py-4 border-t border-slate-800 mt-4">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>© 2026 <strong class="text-white">Provintec Costa Rica</strong> (<code>provinteccr.com</code>) · Sistemas de Izaje, Carga y Salud Ocupacional.</p>
+      <p class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+        Persistencia local en este equipo (<code class="text-slate-300">localStorage</code>)
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: FICHA DE EMPRESA Y 3 ENCARGADOS (PASO 2) ==================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Encabezado Ficha -->
+      <div class="bg-provintec-dark text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="w-6 h-6 rounded-full bg-provintec-amber text-provintec-dark text-xs font-extrabold flex items-center justify-center">2</span>
+            <h3 id="detailCompanyName" class="text-lg font-extrabold tracking-tight">Empresa</h3>
+            <span id="detailStateBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-500/40">Nuevo</span>
+          </div>
+          <p id="detailCompanyMeta" class="text-xs text-slate-300 mt-1"></p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnFetchContactsInside" onclick="UI.handleFetchContactsForActiveCompany()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-xs font-bold shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Buscar Encargados Reales (Web + LinkedIn)
+          </button>
+          <button onclick="UI.closeModal('detailModal')" class="p-2 text-slate-300 hover:text-white cursor-pointer" title="Cerrar ficha">
+            <i class="fa-solid fa-xmark text-xl"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cuerpo Ficha -->
+      <div class="p-5 overflow-y-auto custom-scroll space-y-5 bg-slate-50 flex-1">
+        <!-- Info general compacta -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col md:flex-row md:items-start justify-between gap-3">
+          <div class="space-y-1.5 text-xs text-slate-600 flex-1">
+            <p><strong class="text-slate-800">Teléfono central:</strong> <span id="detailPhone">—</span> &nbsp;|&nbsp; <strong class="text-slate-800">Correo general:</strong> <span id="detailEmail">—</span></p>
+            <p id="detailAddressWrap" class="hidden"><strong class="text-slate-800">Dirección (Google Maps):</strong> <span id="detailAddress"></span></p>
+            <p><strong class="text-slate-800">Producto / Servicio de interés:</strong> <span id="detailProduct">—</span></p>
+            <p id="detailNotesWrap" class="hidden"><strong class="text-slate-800">Notas:</strong> <span id="detailNotes"></span></p>
+            <div id="detailSourcesWrap" class="hidden pt-1">
+              <strong class="text-slate-800 block mb-1">Fuentes reales consultadas:</strong>
+              <div id="detailSourcesList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a id="detailWebLink" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+              <i class="fa-solid fa-globe mr-1"></i>Sitio Web
+            </a>
+            <button onclick="UI.editActiveCompany()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-provintec-dark text-white text-xs font-semibold transition cursor-pointer">
+              <i class="fa-solid fa-pen mr-1"></i>Editar Empresa
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Tarjetas de Encargados -->
+        <div>
+          <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+              <i class="fa-solid fa-user-tie text-provintec-amber"></i>
+              Decisores Clave (Mantenimiento · Operaciones · Seguridad Ocupacional)
+            </h4>
+            <span id="detailContactsUpdated" class="text-[11px] text-slate-500"></span>
+          </div>
+
+          <div id="contactsCardsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- Pie Ficha -->
+      <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-500">
+          <i class="fa-solid fa-circle-info text-sky-500 mr-1"></i>
+          Solo se guardan nombres, correos y teléfonos encontrados realmente en Google Maps, LinkedIn o la web oficial.
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="UI.closeModal('detailModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
+            Cerrar
+          </button>
+          <button onclick="UI.saveActiveCompanyContacts()" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm cursor-pointer">
+            <i class="fa-solid fa-floppy-disk mr-1"></i>Guardar Cambios de Encargados
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MOTORES DE BÚSQUEDA E IA ==================== -->
+  <div id="aiModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-provintec-dark text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <i class="fa-solid fa-globe text-provintec-amber"></i>
+            Motores de Búsqueda Real e IA
+          </h3>
+          <p class="text-xs text-slate-300">Conecta Google Maps/Search real (Serper) y usa Gemini como extractor sin alucinaciones.</p>
+        </div>
+        <button onclick="UI.closeModal('aiModal')" class="text-slate-300 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-4">
+        <!-- Serper.dev -->
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="serperApiKeyInput" class="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-map-location-dot text-emerald-600"></i>
+              1. Serper.dev API Key (Google Maps + Google Search REAL) — Recomendado
+              8aed5f5e8e2d3ec48c05845ffe68e06d64d7aec4
+            </label>
+            <a href="https://serper.dev" target="_blank" rel="noopener" class="text-[11px] font-bold text-emerald-700 hover:underline">
+              2,500 búsquedas gratis <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+          </div>
+          <p class="text-[11px] text-emerald-900">
+            Busca empresas reales en Google Maps Costa Rica (teléfono, dirección, sitio web) y perfiles reales de LinkedIn.
+          </p>
+          <input id="serperApiKeyInput" type="password" placeholder="Pega tu X-API-KEY de serper.dev..." class="w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <!-- Tavily -->
+        <div class="rounded-xl bg-sky-50 border border-sky-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="tavilyApiKeyInput" class="text-xs font-extrabold text-sky-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass text-sky-600"></i>
+              2. Tavily API Key (Respaldo Web Search) — Opcional
+            </label>
+            <a href="https://tavily.com" target="_blank" rel="noopener" class="text-[11px] font-bold text-sky-700 hover:underline">
+              1,000/mes gratis <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+          </div>
+          <p class="text-[11px] text-sky-900">
+            Si no ingresas Serper ni Tavily, se usa Tavily en modo sin clave (limitado por hora) + lectura directa de webs oficiales.
+          </p>
+          <input id="tavilyApiKeyInput" type="password" placeholder="tvly-... (opcional)" class="w-full rounded-lg border border-sky-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <!-- Gemini -->
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label for="aiApiKeyInput" class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-robot text-amber-600"></i>
+              3. Gemini API Key (Extractor inteligente sobre resultados reales)
+            </label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-amber-800 hover:underline">
+              Google AI Studio <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+          </div>
+          <div class="relative">
+            <input id="aiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-lg border border-amber-300 bg-white pl-3 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+            <button type="button" onclick="UI.toggleApiKeyVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+              <i id="eyeIcon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="aiModelSelect" class="block text-xs font-bold text-slate-700 mb-1">Modelo Gemini</label>
+              <select id="aiModelSelect" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-provintec-amber">
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+              </select>
+            </div>
+            <div class="flex items-end pb-1">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input id="aiUseSearchCheckbox" type="checkbox" class="w-4 h-4 accent-amber-500 rounded" />
+                Permitir Gemini Grounding si fallan otros motores
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="aiTestResult" class="hidden rounded-lg p-3 text-xs font-medium border"></div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" id="btnTestAI" onclick="UI.handleTestAI()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">
+          <i class="fa-solid fa-plug mr-1"></i>Probar conexiones
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="UI.closeModal('aiModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100 cursor-pointer">
+            Cancelar
+          </button>
+          <button type="button" onclick="UI.saveAISettings()" class="px-4 py-2 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-xs font-bold cursor-pointer">
+            Guardar Configuración
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREAR / EDITAR EMPRESA ==================== -->
+  <div id="companyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-provintec-dark text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="companyModalTitle" class="text-base font-bold flex items-center gap-2">
+          <i class="fa-solid fa-building-circle-plus text-provintec-amber"></i>
+          Nueva Empresa
+        </h3>
+        <button onclick="UI.closeModal('companyModal')" class="text-slate-300 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <form id="companyForm" onsubmit="UI.handleSaveCompany(event)" class="p-5 overflow-y-auto custom-scroll space-y-4">
+        <input type="hidden" id="editCompanyId" />
+        <div id="companyFormFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="UI.closeModal('companyModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-sm font-bold shadow-sm cursor-pointer">
+            Guardar Empresa
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIGURAR CAMPOS ==================== -->
+  <div id="fieldsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-provintec-dark text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-provintec-amber"></i>
+            Configurar Columnas y Campos de Empresa
+          </h3>
+          <p class="text-xs text-slate-300">Activa, desactiva o agrega campos personalizados (reflejados en tabla, formulario y Excel).</p>
+        </div>
+        <button onclick="UI.closeModal('fieldsModal')" class="text-slate-300 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-5">
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Campos de Empresa</h4>
+          <div id="fieldsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-4 space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Agregar campo personalizado</h4>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="newFieldLabel" type="text" placeholder="Ej: Próximo seguimiento" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+            <select id="newFieldType" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-provintec-amber">
+              <option value="text">Texto</option>
+              <option value="number">Número</option>
+              <option value="date">Fecha</option>
+            </select>
+            <button type="button" onclick="UI.handleAddCustomField()" class="px-4 py-2 rounded-lg bg-provintec-slate hover:bg-provintec-dark text-white text-sm font-semibold cursor-pointer">
+              <i class="fa-solid fa-plus mr-1"></i>Agregar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="UI.closeModal('fieldsModal')" class="px-5 py-2 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-sm font-bold cursor-pointer">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ==================== ARQUITECTURA MODULAR ==================== -->
+  <script>
+    /**
+     * 1. CAPA: CONFIG
+     */
+    const Config = {
+      STORAGE_KEYS: {
+        COMPANIES: 'provintec_v3_companies',
+        SCHEMA: 'provintec_v3_schema',
+        AI_SETTINGS: 'provintec_v3_ai_settings'
+      },
+
+      PROVINCES_CANTONS: {
+        'San José': ['San José', 'Escazú', 'Santa Ana', 'Desamparados', 'Curridabat', 'Goicoechea', 'Tibás', 'Moravia', 'Montes de Oca', 'Alajuelita', 'Coronado', 'Pérez Zeledón'],
+        'Alajuela': ['Alajuela', 'San Carlos', 'Grecia', 'Atenas', 'Naranjo', 'San Ramón', 'Orotina', 'Palmares', 'Poás', 'Zarcero'],
+        'Heredia': ['Heredia', 'Belén', 'Flores', 'Sarapiquí', 'Santo Domingo', 'San Rafael', 'Barva', 'San Isidro', 'Santa Bárbara'],
+        'Cartago': ['Cartago', 'El Guarco', 'La Unión', 'Paraíso', 'Turrialba', 'Oreamuno', 'Alvarado'],
+        'Guanacaste': ['Liberia', 'Nicoya', 'Santa Cruz', 'Carrillo', 'Cañas', 'Bagaces', 'Tilarán'],
+        'Puntarenas': ['Puntarenas', 'Esparza', 'Garabito', 'Quepos', 'Osa', 'Golfito', 'Montes de Oro', 'Corredores'],
+        'Limón': ['Limón', 'Pococí', 'Siquirres', 'Matina', 'Guácimo', 'Talamanca']
+      },
+
+      SUBSECTORS: [
+        'Centros de Distribución (CEDIS) y Logística',
+        'Agroindustria',
+        'Alimentos y Bebidas',
+        'Manufactura',
+        'Construcción',
+        'Zonas Francas',
+        'Retail',
+        'Farmacéutica y Química',
+        'Energía y Servicios Industriales'
+      ],
+
+      SUBSECTOR_SEARCH_TERMS: {
+        'Centros de Distribución (CEDIS) y Logística': ['centro de distribucion bodega logistica', 'operador logistico almacen fiscal'],
+        'Agroindustria': ['agroindustria planta empacadora', 'procesadora agricola beneficio'],
+        'Alimentos y Bebidas': ['planta de alimentos fabrica', 'industria alimentaria bebidas'],
+        'Manufactura': ['planta industrial fabrica manufactura', 'industria metalmecanica plastico'],
+        'Construcción': ['constructora planta concreto', 'materiales construccion ferreteria industrial'],
+        'Zonas Francas': ['zona franca parque industrial', 'empresa zona franca manufactura'],
+        'Retail': ['centro distribucion supermercado mayorista', 'ferreteria mayorista almacen'],
+        'Farmacéutica y Química': ['laboratorio farmaceutico planta', 'industria quimica'],
+        'Energía y Servicios Industriales': ['servicios industriales ingenieria', 'planta energia mantenimiento industrial']
+      },
+
+      LEAD_STATES: ['Nuevo', 'Contactado', 'Reunión', 'Cotizado', 'Cerrado', 'Descartado'],
+
+      ROLE_DEFINITIONS: [
+        {
+          key: 'mantenimiento',
+          label: 'Encargado de Mantenimiento',
+          shortLabel: 'Mantenimiento',
+          icon: 'fa-screwdriver-wrench',
+          color: 'amber',
+          searchTerms: '"Encargado de Mantenimiento" OR "Gerente de Mantenimiento" OR "Jefe de Mantenimiento" OR "Maintenance"'
+        },
+        {
+          key: 'operaciones',
+          label: 'Encargado de Operaciones',
+          shortLabel: 'Operaciones',
+          icon: 'fa-gears',
+          color: 'sky',
+          searchTerms: '"Encargado de Operaciones" OR "Gerente de Operaciones" OR "Jefe de Planta" OR "Jefe de Bodega" OR "Operations"'
+        },
+        {
+          key: 'seguridad',
+          label: 'Encargado de Seguridad Ocupacional',
+          shortLabel: 'Seguridad Ocupacional',
+          icon: 'fa-helmet-safety',
+          color: 'emerald',
+          searchTerms: '"Salud Ocupacional" OR "Seguridad Ocupacional" OR "EHS" OR "HSE" OR "SSO"'
+        }
+      ],
+
+      DEFAULT_SCHEMA: [
+        { key: 'empresa', label: 'Empresa', type: 'text', visible: true, required: true, locked: true },
+        { key: 'provincia', label: 'Provincia', type: 'select_province', visible: true, required: true },
+        { key: 'canton', label: 'Cantón', type: 'text', visible: true, required: true },
+        { key: 'subsector', label: 'Subsector', type: 'select_subsector', visible: true, required: true },
+        { key: 'telefono', label: 'Teléfono Central', type: 'text', visible: true },
+        { key: 'correo', label: 'Correo General', type: 'email', visible: false },
+        { key: 'web', label: 'Sitio Web', type: 'url', visible: false },
+        { key: 'estado', label: 'Estado', type: 'select_state', visible: true },
+        { key: 'asesor', label: 'Asesor', type: 'text', visible: false },
+        { key: 'productoInteres', label: 'Producto / Servicio Interés', type: 'text', visible: true },
+        { key: 'notas', label: 'Notas', type: 'textarea', visible: false }
+      ],
+
+      SEED_COMPANIES: [
+        {
+          id: 'seed-bermudez',
+          empresa: 'Alimentos Bermúdez (Soldanza)',
+          provincia: 'Heredia',
+          canton: 'Sarapiquí',
+          subsector: 'Agroindustria',
+          telefono: '2766-6300',
+          correo: 'info@alimentosbermudez.com',
+          web: 'https://www.alimentosbermudez.com',
+          direccion: 'Sarapiquí, Heredia, Costa Rica',
+          estado: 'Nuevo',
+          asesor: '',
+          productoInteres: 'Mantenimiento de elevadores de carga, eslingas y capacitaciones ASME',
+          notas: 'Planta agroindustrial de referencia en Sarapiquí, Heredia.',
+          fuentes: [],
+          encargados: {
+            mantenimiento: { nombre: '', telefono: '', correo: '', linkedin: '' },
+            operaciones: { nombre: '', telefono: '', correo: '', linkedin: '' },
+            seguridad: { nombre: '', telefono: '', correo: '', linkedin: '' }
+          },
+          contactsFetchedAt: null
+        },
+        {
+          id: 'seed-fifco',
+          empresa: 'FIFCO',
+          provincia: 'Alajuela',
+          canton: 'Alajuela',
+          subsector: 'Centros de Distribución (CEDIS) y Logística',
+          telefono: '2437-6700',
+          correo: 'info@fifco.com',
+          web: 'https://www.fifco.com',
+          direccion: 'El Coyol, Alajuela, Costa Rica',
+          estado: 'Contactado',
+          asesor: 'Asesor 1',
+          productoInteres: 'Estibadoras, apiladores, polipastos y certificaciones OSHA',
+          notas: 'Centro de distribución de alto movimiento en El Coyol.',
+          fuentes: [],
+          encargados: {
+            mantenimiento: { nombre: '', telefono: '', correo: '', linkedin: '' },
+            operaciones: { nombre: '', telefono: '', correo: '', linkedin: '' },
+            seguridad: { nombre: '', telefono: '', correo: '', linkedin: '' }
+          },
+          contactsFetchedAt: null
+        },
+        {
+          id: 'seed-dospinos',
+          empresa: 'Dos Pinos',
+          provincia: 'Alajuela',
+          canton: 'Alajuela',
+          subsector: 'Alimentos y Bebidas',
+          telefono: '2437-3000',
+          correo: 'contacto@dospinos.com',
+          web: 'https://www.dospinos.com',
+          direccion: 'El Coyol, Alajuela, Costa Rica',
+          estado: 'Reunión',
+          asesor: 'Asesor 2',
+          productoInteres: 'Grúas puente, inspección anual ASME y outsourcing EHS',
+          notas: 'Seguimiento a licitación anual preventiva.',
+          fuentes: [],
+          encargados: {
+            mantenimiento: { nombre: '', telefono: '', correo: '', linkedin: '' },
+            operaciones: { nombre: '', telefono: '', correo: '', linkedin: '' },
+            seguridad: { nombre: '', telefono: '', correo: '', linkedin: '' }
+          },
+          contactsFetchedAt: null
+        },
+        {
+          id: 'seed-holcim',
+          empresa: 'Holcim Costa Rica',
+          provincia: 'Cartago',
+          canton: 'Cartago',
+          subsector: 'Construcción',
+          telefono: '2550-3500',
+          correo: 'info@holcim.cr',
+          web: 'https://www.holcim.cr',
+          direccion: 'Agua Caliente, Cartago, Costa Rica',
+          estado: 'Cotizado',
+          asesor: 'Asesor 1',
+          productoInteres: 'Modernización de puentes grúa y pruebas de carga',
+          notas: '',
+          fuentes: [],
+          encargados: {
+            mantenimiento: { nombre: '', telefono: '', correo: '', linkedin: '' },
+            operaciones: { nombre: '', telefono: '', correo: '', linkedin: '' },
+            seguridad: { nombre: '', telefono: '', correo: '', linkedin: '' }
+          },
+          contactsFetchedAt: null
+        }
+      ]
+    };
+
+    /**
+     * 2. CAPA: STORE
+     */
+    const Store = {
+      companies: [],
+      schema: [],
+      aiSettings: {
+        serperApiKey: '8aed5f5e8e2d3ec48c05845ffe68e06d64d7aec4',
+        tavilyApiKey: '',
+        apiKey: '',
+        model: 'gemini-2.5-flash',
+        useSearch: true,
+        availableModels: []
+      },
+      filters: {
+        province: 'Todas',
+        canton: 'Todos',
+        subsector: 'Todos',
+        state: 'Todos',
+        search: ''
+      },
+      sort: {
+        key: 'empresa',
+        dir: 'asc'
+      },
+      pagination: {
+        page: 1,
+        pageSize: 10
+      },
+      activeCompanyId: null,
+
+      init() {
+        this.schema = this._loadJSON(Config.STORAGE_KEYS.SCHEMA, Config.DEFAULT_SCHEMA);
+        this.companies = this._loadJSON(Config.STORAGE_KEYS.COMPANIES, Config.SEED_COMPANIES);
+        const savedAI = this._loadJSON(Config.STORAGE_KEYS.AI_SETTINGS, {});
+        this.aiSettings = {
+          ...this.aiSettings,
+          ...savedAI,
+          serperApiKey: savedAI.serperApiKey || this.aiSettings.serperApiKey
+        };
+        this.companies = this.companies.map(c => this._normalizeCompany(c));
+        this.saveAll();
+      },
+      _normalizeCompany(c) {
+        return {
+          ...c,
+          estado: c.estado || 'Nuevo',
+          direccion: c.direccion || '',
+          fuentes: Array.isArray(c.fuentes) ? c.fuentes : [],
+          encargados: {
+            mantenimiento: {
+              nombre: c.encargados?.mantenimiento?.nombre || '',
+              telefono: c.encargados?.mantenimiento?.telefono || '',
+              correo: c.encargados?.mantenimiento?.correo || '',
+              linkedin: c.encargados?.mantenimiento?.linkedin || ''
+            },
+            operaciones: {
+              nombre: c.encargados?.operaciones?.nombre || '',
+              telefono: c.encargados?.operaciones?.telefono || '',
+              correo: c.encargados?.operaciones?.correo || '',
+              linkedin: c.encargados?.operaciones?.linkedin || ''
+            },
+            seguridad: {
+              nombre: c.encargados?.seguridad?.nombre || '',
+              telefono: c.encargados?.seguridad?.telefono || '',
+              correo: c.encargados?.seguridad?.correo || '',
+              linkedin: c.encargados?.seguridad?.linkedin || ''
+            }
+          }
+        };
+      },
+
+      _loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return structuredClone(fallback);
+          const parsed = JSON.parse(raw);
+          return parsed ?? structuredClone(fallback);
+        } catch {
+          return structuredClone(fallback);
+        }
+      },
+
+      saveAll() {
+        try {
+          localStorage.setItem(Config.STORAGE_KEYS.COMPANIES, JSON.stringify(this.companies));
+          localStorage.setItem(Config.STORAGE_KEYS.SCHEMA, JSON.stringify(this.schema));
+          localStorage.setItem(Config.STORAGE_KEYS.AI_SETTINGS, JSON.stringify(this.aiSettings));
+        } catch (err) {
+          console.error('Error persistiendo en localStorage:', err);
+        }
+      },
+
+      countFilledRoles(company) {
+        let count = 0;
+        Config.ROLE_DEFINITIONS.forEach(r => {
+          const e = company.encargados?.[r.key];
+          if (e && (e.nombre?.trim() || e.telefono?.trim() || e.correo?.trim() || e.linkedin?.trim())) {
+            count++;
+          }
+        });
+        return count;
+      },
+
+      addCompany(record) {
+        const cleanName = (record.empresa || '').trim().toLowerCase();
+        if (!cleanName) return false;
+        const exists = this.companies.some(c => (c.empresa || '').trim().toLowerCase() === cleanName);
+        if (exists) return false;
+
+        const newComp = this._normalizeCompany({
+          id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          ...record
+        });
+        this.companies.unshift(newComp);
+        this.saveAll();
+        return newComp;
+      },
+
+      updateCompany(id, patch) {
+        const idx = this.companies.findIndex(c => c.id === id);
+        if (idx === -1) return false;
+        this.companies[idx] = this._normalizeCompany({ ...this.companies[idx], ...patch });
+        this.saveAll();
+        return true;
+      },
+
+      deleteCompany(id) {
+        this.companies = this.companies.filter(c => c.id !== id);
+        this.saveAll();
+      },
+
+      restoreSeeds() {
+        this.companies = structuredClone(Config.SEED_COMPANIES).map(c => this._normalizeCompany(c));
+        this.saveAll();
+      },
+
+      getById(id) {
+        return this.companies.find(c => c.id === id) || null;
+      },
+
+      getFiltered() {
+        const { province, canton, subsector, state, search } = this.filters;
+        const q = search.trim().toLowerCase();
+
+        return this.companies.filter(c => {
+          if (province !== 'Todas' && c.provincia !== province) return false;
+          if (canton !== 'Todos' && c.canton !== canton) return false;
+          if (subsector !== 'Todos' && c.subsector !== subsector) return false;
+          if (state !== 'Todos' && (c.estado || 'Nuevo') !== state) return false;
+          if (q) {
+            const baseText = Object.entries(c)
+              .filter(([k]) => k !== 'encargados' && k !== 'fuentes')
+              .map(([, v]) => String(v ?? ''))
+              .join(' ');
+            const contactsText = Config.ROLE_DEFINITIONS
+              .map(r => Object.values(c.encargados?.[r.key] || {}).join(' '))
+              .join(' ');
+            if (!(baseText + ' ' + contactsText).toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+      },
+
+      getSortedFiltered() {
+        const list = this.getFiltered();
+        const { key, dir } = this.sort;
+        const factor = dir === 'asc' ? 1 : -1;
+
+        return [...list].sort((a, b) => {
+          if (key === '_rolesCount') {
+            return (this.countFilledRoles(a) - this.countFilledRoles(b)) * factor;
+          }
+          const av = String(a[key] ?? '').toLowerCase();
+          const bv = String(b[key] ?? '').toLowerCase();
+          return av.localeCompare(bv, 'es') * factor;
+        });
+      },
+
+      getPaginated() {
+        const sorted = this.getSortedFiltered();
+        const total = sorted.length;
+        const totalPages = Math.max(1, Math.ceil(total / this.pagination.pageSize));
+        if (this.pagination.page > totalPages) this.pagination.page = totalPages;
+        const start = (this.pagination.page - 1) * this.pagination.pageSize;
+        return {
+          items: sorted.slice(start, start + this.pagination.pageSize),
+          total,
+          totalPages,
+          page: this.pagination.page
+        };
+      }
+    };
+
+    /**
+     * 3. CAPA: SERVICES (Búsqueda Real Multi-Motor + Extractor IA sin alucinaciones + Exportación)
+     */
+    const Services = {
+      SearchEngine: {
+        safeUrl(url) {
+          if (!url || typeof url !== 'string') return '';
+          const trimmed = url.trim();
+          return /^https?:\/\//i.test(trimmed) ? trimmed : '';
+        },
+
+        extractEmails(text) {
+          if (!text) return [];
+          const matches = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+          const blacklist = ['sentry', 'wixpress', 'example.com', 'domain.com', 'email.com', '.png', '.jpg', '.webp', 'schema.org'];
+          return [...new Set(
+            matches
+              .map(m => m.toLowerCase())
+              .filter(m => !blacklist.some(b => m.includes(b)))
+          )];
+        },
+
+        extractCRPhones(text) {
+          if (!text) return [];
+          const matches = text.match(/(?:\+?506[\s.-]?)?[245678]\d{3}[\s.-]?\d{4}/g) || [];
+          return [...new Set(matches.map(m => m.trim()))];
+        },
+
+        parseLinkedInPerson(result) {
+          if (!result?.url || !result.url.includes('linkedin.com/in/')) return null;
+          // Título típico de Google en LinkedIn: "Juan Pérez - Gerente de Mantenimiento - FIFCO | LinkedIn"
+          const rawTitle = (result.title || '').replace(/\s*\|\s*LinkedIn.*$/i, '').trim();
+          const parts = rawTitle.split(/\s+[-–—]\s+/);
+          const candidateName = (parts[0] || '').trim();
+          if (!candidateName || candidateName.length < 4 || candidateName.length > 55) return null;
+          if (/linkedin|profiles|jobs|empleo/i.test(candidateName)) return null;
+          return {
+            nombre: candidateName,
+            titulo: parts.slice(1).join(' - '),
+            linkedin: this.safeUrl(result.url),
+            snippet: result.snippet || ''
+          };
+        },
+
+        async serperPlaces(query) {
+          const key = Store.aiSettings.serperApiKey?.trim();
+          if (!key) throw new Error('NO_SERPER_KEY');
+          const res = await fetch('https://google.serper.dev/places', {
+            method: 'POST',
+            headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ q: query, gl: 'cr', hl: 'es', num: 20 })
+          });
+          if (!res.ok) {
+            throw new Error(`Serper Places HTTP ${res.status}. Verifica tu Serper API Key.`);
+          }
+          const data = await res.json();
+          return (data.places || []).map(p => ({
+            title: p.title || '',
+            address: p.address || '',
+            phone: p.phoneNumber || '',
+            website: this.safeUrl(p.website || ''),
+            category: p.category || '',
+            mapsUrl: p.cid ? `https://maps.google.com/?cid=${p.cid}` : ''
+          }));
+        },
+
+        async serperSearch(query, num = 8) {
+          const key = Store.aiSettings.serperApiKey?.trim();
+          if (!key) throw new Error('NO_SERPER_KEY');
+          const res = await fetch('https://google.serper.dev/search', {
+            method: 'POST',
+            headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ q: query, gl: 'cr', hl: 'es', num })
+          });
+          if (!res.ok) {
+            throw new Error(`Serper Search HTTP ${res.status}. Verifica tu Serper API Key.`);
+          }
+          const data = await res.json();
+          return (data.organic || []).map(r => ({
+            title: r.title || '',
+            url: this.safeUrl(r.link || ''),
+            snippet: r.snippet || ''
+          }));
+        },
+
+        async tavilySearch(query, maxResults = 8) {
+          const key = Store.aiSettings.tavilyApiKey?.trim();
+          const headers = { 'Content-Type': 'application/json' };
+          if (key) {
+            headers['Authorization'] = `Bearer ${key}`;
+          } else {
+            headers['X-Tavily-Access-Mode'] = 'keyless';
+          }
+
+          const res = await fetch('https://api.tavily.com/search', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ query, max_results: maxResults, search_depth: 'basic' })
+          });
+
+          if (!res.ok) {
+            if (res.status === 429) {
+              throw new Error('Tavily alcanzó el límite gratuito por hora. Agrega tu API Key gratuita de Serper.dev (2,500 consultas) en "Motores de Búsqueda e IA".');
+            }
+            throw new Error(`Tavily Search HTTP ${res.status}.`);
+          }
+
+          const data = await res.json();
+          return (data.results || []).map(r => ({
+            title: r.title || '',
+            url: this.safeUrl(r.url || ''),
+            snippet: r.content || ''
+          }));
+        },
+
+        async fetchWebpageText(url) {
+          const clean = this.safeUrl(url);
+          if (!clean) return '';
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 9000);
+          try {
+            const res = await fetch(`https://r.jina.ai/${clean}`, { signal: controller.signal });
+            if (!res.ok) return '';
+            const txt = await res.text();
+            return txt.slice(0, 12000);
+          } catch {
+            return '';
+          } finally {
+            clearTimeout(timer);
+          }
+        },
+
+        async webSearch(query, num = 8) {
+          if (Store.aiSettings.serperApiKey?.trim()) {
+            return await this.serperSearch(query, num);
+          }
+          return await this.tavilySearch(query, num);
+        },
+
+        inferLocationFromAddress(address, fallbackProvince, fallbackCanton) {
+          const addr = (address || '').toLowerCase();
+          let detectedProv = fallbackProvince !== 'Todas' ? fallbackProvince : '';
+          let detectedCanton = fallbackCanton !== 'Todos' ? fallbackCanton : '';
+
+          for (const [prov, cantons] of Object.entries(Config.PROVINCES_CANTONS)) {
+            if (!detectedProv && addr.includes(prov.toLowerCase())) {
+              detectedProv = prov;
+            }
+            for (const c of cantons) {
+              if (addr.includes(c.toLowerCase())) {
+                detectedCanton = c;
+                if (!detectedProv) detectedProv = prov;
+                break;
+              }
+            }
+          }
+          return {
+            provincia: detectedProv || 'San José',
+            canton: detectedCanton || ''
+          };
+        }
+      },
+
+      AIService: {
+        buildGoogleRoleUrl(empresa, roleDef) {
+          const q = `(${roleDef.searchTerms}) "${empresa}" Costa Rica contacto correo telefono`;
+          return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+        },
+
+        buildLinkedInRoleUrl(empresa, roleDef) {
+          const q = `site:linkedin.com/in/ (${roleDef.searchTerms}) "${empresa}" Costa Rica`;
+          return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+        },
+
+        _extractJson(rawText, expectArray = true) {
+          if (!rawText) throw new Error('La respuesta llegó vacía.');
+          const cleaned = rawText
+            .replace(/```json\s*/gi, '')
+            .replace(/```\s*/g, '')
+            .trim();
+
+          try {
+            const parsed = JSON.parse(cleaned);
+            if (expectArray && Array.isArray(parsed)) return parsed;
+            if (!expectArray && parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+          } catch {
+            const openChar = expectArray ? '[' : '{';
+            const closeChar = expectArray ? ']' : '}';
+            const start = cleaned.indexOf(openChar);
+            const end = cleaned.lastIndexOf(closeChar);
+            if (start !== -1 && end > start) {
+              return JSON.parse(cleaned.slice(start, end + 1));
+            }
+          }
+          throw new Error('No se pudo interpretar el JSON estructurado.');
+        },
+
+        async discoverModels(apiKey) {
+          if (!apiKey) throw new Error('Ingresa una API Key de Google AI Studio primero.');
+          const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url);
+          if (!res.ok) {
+            throw new Error(`Gemini API Key inválida o sin permisos (HTTP ${res.status}).`);
+          }
+          const data = await res.json();
+          const allModels = (data.models || [])
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => m.name.replace(/^models\//, ''));
+
+          if (!allModels.length) {
+            throw new Error('Tu API Key no tiene modelos compatibles.');
+          }
+
+          const preferredOrder = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+          allModels.sort((a, b) => {
+            const ia = preferredOrder.findIndex(p => a.startsWith(p));
+            const ib = preferredOrder.findIndex(p => b.startsWith(p));
+            if (ia !== -1 && ib !== -1) return ia - ib;
+            if (ia !== -1) return -1;
+            if (ib !== -1) return 1;
+            return a.localeCompare(b);
+          });
+
+          Store.aiSettings.availableModels = allModels;
+          if (!allModels.includes(Store.aiSettings.model)) {
+            Store.aiSettings.model = allModels[0];
+          }
+          Store.saveAll();
+          return allModels;
+        },
+
+        async _callGeminiOnce(prompt, { apiKey, model, useSearch = false, timeoutMs = 26000 }) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.1 }
+          };
+
+          if (useSearch) {
+            payload.tools = [{ google_search: {} }];
+          } else {
+            payload.generationConfig.responseMimeType = 'application/json';
+          }
+
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              signal: controller.signal
+            });
+
+            if (!res.ok) {
+              const err = new Error(`Error en ${model} (HTTP ${res.status}).`);
+              err.status = res.status;
+              throw err;
+            }
+
+            const data = await res.json();
+            // Leer TODOS los parts que no sean pensamiento interno (bug fix Gemini 2.5)
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const text = parts
+              .filter(p => !p.thought && typeof p.text === 'string')
+              .map(p => p.text)
+              .join('\n')
+              .trim();
+
+            const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+            const sources = chunks
+              .map(ch => ({ title: ch?.web?.title || 'Fuente Google', url: Services.SearchEngine.safeUrl(ch?.web?.uri || '') }))
+              .filter(s => s.url);
+
+            if (!text) throw new Error('Gemini no devolvió contenido.');
+            return { text, sources };
+          } finally {
+            clearTimeout(timer);
+          }
+        },
+
+        async extractJSONWithGemini(prompt, strictGrounding = false) {
+          const { apiKey } = Store.aiSettings;
+          if (!apiKey) throw new Error('NO_API_KEY');
+
+          if (!Array.isArray(Store.aiSettings.availableModels) || !Store.aiSettings.availableModels.length) {
+            await this.discoverModels(apiKey);
+          }
+
+          const candidates = [
+            Store.aiSettings.model,
+            ...(Store.aiSettings.availableModels || []).filter(m => m !== Store.aiSettings.model)
+          ].filter(Boolean);
+
+          let lastErr = null;
+          for (const model of candidates.slice(0, 3)) {
+            try {
+              // NUNCA apagar grounding silenciosamente si strictGrounding es true
+              return await this._callGeminiOnce(prompt, { apiKey, model, useSearch: strictGrounding });
+            } catch (err) {
+              lastErr = err;
+              if (err.status === 401 || err.status === 403) throw err;
+            }
+          }
+          throw lastErr || new Error('Gemini no respondió.');
+        },
+
+        async testConnections(settings) {
+          const results = [];
+          if (settings.serperApiKey) {
+            await Services.SearchEngine.serperPlaces('FIFCO Costa Rica');
+            results.push('Serper.dev (Google Maps + Search): OK');
+          }
+          if (settings.tavilyApiKey) {
+            const r = await Services.SearchEngine.tavilySearch('Dos Pinos Costa Rica', 1);
+            results.push(`Tavily Web Search: OK (${r.length} res)`);
+          }
+          if (settings.apiKey) {
+            const models = await this.discoverModels(settings.apiKey);
+            await this._callGeminiOnce('{"ok": true}', { apiKey: settings.apiKey, model: models[0], useSearch: false });
+            results.push(`Gemini (${models[0]}): OK`);
+          }
+          if (!results.length) {
+            const r = await Services.SearchEngine.tavilySearch('zona franca Costa Rica', 2);
+            results.push(`Tavily sin clave: OK (${r.length} resultados reales)`);
+          }
+          return results;
+        },
+
+        /**
+         * PASO 1 REAL: Descubre empresas reales en Costa Rica
+         */
+        async discoverCompanies({ province, canton, subsector, keyword = '' }) {
+          const locParts = [
+            canton !== 'Todos' ? canton : '',
+            province !== 'Todas' ? province : '',
+            'Costa Rica'
+          ].filter(Boolean).join(', ');
+
+          const termCandidates = keyword.trim()
+            ? [keyword.trim()]
+            : (subsector !== 'Todos'
+                ? (Config.SUBSECTOR_SEARCH_TERMS[subsector] || [subsector])
+                : ['centro de distribucion bodega', 'planta industrial fabrica', 'agroindustria empacadora']);
+
+          let added = 0;
+          let skipped = 0;
+          let engineUsed = '';
+
+          // 1) Ruta prioritaria: Google Maps REAL vía Serper.dev
+          if (Store.aiSettings.serperApiKey?.trim()) {
+            engineUsed = 'Google Maps (Serper)';
+            const allPlaces = [];
+            for (const term of termCandidates) {
+              const places = await Services.SearchEngine.serperPlaces(`${term} ${locParts}`);
+              allPlaces.push(...places);
+            }
+
+            for (const p of allPlaces) {
+              if (!p.title) continue;
+              const loc = Services.SearchEngine.inferLocationFromAddress(p.address, province, canton);
+              const ok = Store.addCompany({
+                empresa: p.title.trim(),
+                provincia: loc.provincia,
+                canton: loc.canton,
+                subsector: subsector !== 'Todos' ? subsector : (p.category || Config.SUBSECTORS[0]),
+                telefono: p.phone || '',
+                correo: '',
+                web: p.website || '',
+                direccion: p.address || '',
+                estado: 'Nuevo',
+                asesor: '',
+                productoInteres: 'Equipos de izaje, traslado de carga y seguridad industrial',
+                notas: p.category ? `Categoría Google Maps: ${p.category}` : '',
+                fuentes: p.mapsUrl ? [{ title: 'Google Maps', url: p.mapsUrl }] : []
+              });
+              if (ok) added++; else skipped++;
+            }
+            return { added, skipped, engineUsed };
+          }
+
+          // 2) Ruta alternativa: Tavily Web Search REAL (+ Gemini como extractor estricto sin inventar)
+          engineUsed = 'Web Search (Tavily)';
+          const query = `${termCandidates[0]} empresas ${locParts} telefono contacto`;
+          const webResults = await Services.SearchEngine.tavilySearch(query, 10);
+
+          if (!webResults.length) {
+            throw new Error('No se encontraron resultados web reales para esta zona/subsector.');
+          }
+
+          if (Store.aiSettings.apiKey?.trim()) {
+            const context = webResults.map((r, i) => `[${i + 1}] ${r.title} (${r.url})\n${r.snippet}`).join('\n\n');
+            const prompt = `A partir ÚNICAMENTE de estos resultados reales de búsqueda web sobre empresas en ${locParts}:
+---
+${context}
+---
+Extrae las empresas REALES que operan en ${locParts} (no extraigas directorios como Páginas Amarillas ni portales de noticias como empresas).
+Devuelve ÚNICAMENTE un arreglo JSON válido con las claves:
+empresa, provincia, canton, subsector, telefono, correo, web, direccion.
+Regla estricta: si un dato (teléfono, correo, web) NO aparece en los resultados de arriba, deja "".`;
+
+            const { text } = await this.extractJSONWithGemini(prompt, false);
+            const items = this._extractJson(text, true);
+
+            items.forEach(item => {
+              if (!item?.empresa) return;
+              const loc = Services.SearchEngine.inferLocationFromAddress(item.direccion || '', province, canton);
+              const ok = Store.addCompany({
+                empresa: String(item.empresa).trim(),
+                provincia: item.provincia || loc.provincia,
+                canton: item.canton || loc.canton,
+                subsector: subsector !== 'Todos' ? subsector : (item.subsector || Config.SUBSECTORS[0]),
+                telefono: item.telefono || '',
+                correo: item.correo || '',
+                web: Services.SearchEngine.safeUrl(item.web || ''),
+                direccion: item.direccion || '',
+                estado: 'Nuevo',
+                asesor: '',
+                productoInteres: 'Equipos de izaje, traslado de carga y seguridad industrial',
+                notas: 'Extraída de búsqueda web real',
+                fuentes: webResults.slice(0, 3).map(r => ({ title: r.title, url: r.url }))
+              });
+              if (ok) added++; else skipped++;
+            });
+          } else {
+            // Extracción determinista directa sin Gemini
+            webResults.forEach(r => {
+              const titleClean = r.title.split(/\s+[-|–]\s+/)[0].trim();
+              if (!titleClean || /paginas amarillas|directorios|linkedin|facebook/i.test(titleClean)) return;
+              const phones = Services.SearchEngine.extractCRPhones(r.snippet);
+              const emails = Services.SearchEngine.extractEmails(r.snippet);
+              const ok = Store.addCompany({
+                empresa: titleClean,
+                provincia: province !== 'Todas' ? province : 'San José',
+                canton: canton !== 'Todos' ? canton : '',
+                subsector: subsector !== 'Todos' ? subsector : Config.SUBSECTORS[0],
+                telefono: phones[0] || '',
+                correo: emails[0] || '',
+                web: r.url,
+                direccion: '',
+                estado: 'Nuevo',
+                asesor: '',
+                productoInteres: 'Equipos de izaje, traslado de carga y seguridad industrial',
+                notas: 'Extraída de búsqueda web real (Tavily)',
+                fuentes: [{ title: r.title, url: r.url }]
+              });
+              if (ok) added++; else skipped++;
+            });
+          }
+
+          return { added, skipped, engineUsed };
+        },
+
+        /**
+         * PASO 2 REAL: Busca los 3 encargados en LinkedIn + lee la web oficial de la empresa
+         */
+        async findContactsForCompany(company) {
+          const se = Services.SearchEngine;
+          const companyClean = company.empresa.replace(/\([^)]*\)/g, '').trim();
+
+          // Ejecutar 4 búsquedas reales en paralelo (3 roles en LinkedIn + contacto corporativo)
+          const queries = {
+            mantenimiento: `site:linkedin.com/in/ ("Mantenimiento" OR "Maintenance") "${companyClean}" Costa Rica`,
+            operaciones: `site:linkedin.com/in/ ("Operaciones" OR "Planta" OR "Logística" OR "Bodega" OR "Operations") "${companyClean}" Costa Rica`,
+            seguridad: `site:linkedin.com/in/ ("Salud Ocupacional" OR "Seguridad Ocupacional" OR "EHS" OR "HSE" OR "SSO") "${companyClean}" Costa Rica`,
+            general: `"${companyClean}" Costa Rica contacto correo telefono`
+          };
+
+          const [resMant, resOper, resSeg, resGen, webText] = await Promise.all([
+            se.webSearch(queries.mantenimiento, 4).catch(() => []),
+            se.webSearch(queries.operaciones, 4).catch(() => []),
+            se.webSearch(queries.seguridad, 4).catch(() => []),
+            se.webSearch(queries.general, 5).catch(() => []),
+            company.web ? se.fetchWebpageText(company.web) : Promise.resolve('')
+          ]);
+
+          // Recopilar fuentes reales consultadas
+          const allSources = [...resMant, ...resOper, ...resSeg, ...resGen]
+            .filter(r => r.url)
+            .slice(0, 10)
+            .map(r => ({ title: r.title || r.url, url: r.url }));
+
+          if (company.web) {
+            allSources.unshift({ title: 'Sitio Web Oficial', url: company.web });
+          }
+
+          // Extracción determinista real (LinkedIn + Emails + Teléfonos CR)
+          const mantPerson = resMant.map(r => se.parseLinkedInPerson(r)).find(Boolean);
+          const operPerson = resOper.map(r => se.parseLinkedInPerson(r)).find(Boolean);
+          const segPerson = resSeg.map(r => se.parseLinkedInPerson(r)).find(Boolean);
+
+          const rawTextCombined = [
+            webText,
+            ...resGen.map(r => `${r.title} ${r.snippet}`)
+          ].join('\n');
+
+          const foundEmails = se.extractEmails(rawTextCombined);
+          const foundPhones = se.extractCRPhones(rawTextCombined);
+
+          // Si hay Gemini configurado, usarlo SOLO como extractor limpio sobre evidencia real
+          let aiParsed = {};
+          if (Store.aiSettings.apiKey?.trim()) {
+            const evidenceText = [
+              `=== RESULTADOS LINKEDIN MANTENIMIENTO ===`,
+              ...resMant.map(r => `- ${r.title} | ${r.url} | ${r.snippet}`),
+              `=== RESULTADOS LINKEDIN OPERACIONES ===`,
+              ...resOper.map(r => `- ${r.title} | ${r.url} | ${r.snippet}`),
+              `=== RESULTADOS LINKEDIN SEGURIDAD OCUPACIONAL ===`,
+              ...resSeg.map(r => `- ${r.title} | ${r.url} | ${r.snippet}`),
+              `=== RESULTADOS CONTACTO GENERAL ===`,
+              ...resGen.map(r => `- ${r.title} | ${r.url} | ${r.snippet}`),
+              webText ? `=== CONTENIDO SITIO WEB OFICIAL (${company.web}) ===\n${webText.slice(0, 5000)}` : ''
+            ].join('\n');
+
+            const prompt = `Analiza ÚNICAMENTE la siguiente evidencia real recolectada de internet sobre "${company.empresa}" en Costa Rica:
+${evidenceText}
+
+Extrae los encargados de Mantenimiento, Operaciones y Seguridad Ocupacional, y el correo/teléfono general si aparece.
+Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
+{
+  "correoGeneral": "",
+  "telefonoGeneral": "",
+  "mantenimiento": { "nombre": "", "telefono": "", "correo": "", "linkedin": "" },
+  "operaciones": { "nombre": "", "telefono": "", "correo": "", "linkedin": "" },
+  "seguridad": { "nombre": "", "telefono": "", "correo": "", "linkedin": "" }
+}
+REGLA CRÍTICA: Prohibido inventar o adivinar nombres, correos o teléfonos. Si un dato no aparece explícitamente en la evidencia superior, deja "".`;
+
+            try {
+              const { text } = await this.extractJSONWithGemini(prompt, false);
+              aiParsed = this._extractJson(text, false);
+            } catch (e) {
+              console.warn('Extractor Gemini falló, usando extracción determinista:', e);
+            }
+          }
+
+          const pick = (...vals) => {
+            for (const v of vals) {
+              if (v && String(v).trim()) return String(v).trim();
+            }
+            return '';
+          };
+
+          const updatedEncargados = {
+            mantenimiento: {
+              nombre: pick(aiParsed?.mantenimiento?.nombre, mantPerson?.nombre, company.encargados.mantenimiento.nombre),
+              telefono: pick(aiParsed?.mantenimiento?.telefono, company.encargados.mantenimiento.telefono),
+              correo: pick(aiParsed?.mantenimiento?.correo, company.encargados.mantenimiento.correo),
+              linkedin: pick(se.safeUrl(aiParsed?.mantenimiento?.linkedin), mantPerson?.linkedin, company.encargados.mantenimiento.linkedin)
+            },
+            operaciones: {
+              nombre: pick(aiParsed?.operaciones?.nombre, operPerson?.nombre, company.encargados.operaciones.nombre),
+              telefono: pick(aiParsed?.operaciones?.telefono, company.encargados.operaciones.telefono),
+              correo: pick(aiParsed?.operaciones?.correo, company.encargados.operaciones.correo),
+              linkedin: pick(se.safeUrl(aiParsed?.operaciones?.linkedin), operPerson?.linkedin, company.encargados.operaciones.linkedin)
+            },
+            seguridad: {
+              nombre: pick(aiParsed?.seguridad?.nombre, segPerson?.nombre, company.encargados.seguridad.nombre),
+              telefono: pick(aiParsed?.seguridad?.telefono, company.encargados.seguridad.telefono),
+              correo: pick(aiParsed?.seguridad?.correo, company.encargados.seguridad.correo),
+              linkedin: pick(se.safeUrl(aiParsed?.seguridad?.linkedin), segPerson?.linkedin, company.encargados.seguridad.linkedin)
+            }
+          };
+
+          // Deduplicar fuentes por URL
+          const uniqueSources = [];
+          const seenUrls = new Set();
+          for (const s of [...allSources, ...(company.fuentes || [])]) {
+            if (s.url && !seenUrls.has(s.url)) {
+              seenUrls.add(s.url);
+              uniqueSources.push(s);
+            }
+          }
+
+          Store.updateCompany(company.id, {
+            correo: pick(company.correo, aiParsed?.correoGeneral, foundEmails[0]),
+            telefono: pick(company.telefono, aiParsed?.telefonoGeneral, foundPhones[0]),
+            encargados: updatedEncargados,
+            fuentes: uniqueSources.slice(0, 12),
+            contactsFetchedAt: new Date().toLocaleString('es-CR')
+          });
+
+          return updatedEncargados;
+        }
+      },
+
+      ExportService: {
+        _buildRows() {
+          const companies = Store.getSortedFiltered();
+          const visibleFields = Store.schema.filter(f => f.visible);
+
+          return companies.map(c => {
+            const row = {};
+            visibleFields.forEach(f => {
+              row[f.label] = c[f.key] ?? '';
+            });
+            row['Dirección'] = c.direccion || '';
+
+            row['Mantenimiento - Nombre'] = c.encargados?.mantenimiento?.nombre || '';
+            row['Mantenimiento - Teléfono'] = c.encargados?.mantenimiento?.telefono || '';
+            row['Mantenimiento - Correo'] = c.encargados?.mantenimiento?.correo || '';
+            row['Mantenimiento - LinkedIn'] = c.encargados?.mantenimiento?.linkedin || Services.AIService.buildLinkedInRoleUrl(c.empresa, Config.ROLE_DEFINITIONS[0]);
+
+            row['Operaciones - Nombre'] = c.encargados?.operaciones?.nombre || '';
+            row['Operaciones - Teléfono'] = c.encargados?.operaciones?.telefono || '';
+            row['Operaciones - Correo'] = c.encargados?.operaciones?.correo || '';
+            row['Operaciones - LinkedIn'] = c.encargados?.operaciones?.linkedin || Services.AIService.buildLinkedInRoleUrl(c.empresa, Config.ROLE_DEFINITIONS[1]);
+
+            row['Seguridad Ocupacional - Nombre'] = c.encargados?.seguridad?.nombre || '';
+            row['Seguridad Ocupacional - Teléfono'] = c.encargados?.seguridad?.telefono || '';
+            row['Seguridad Ocupacional - Correo'] = c.encargados?.seguridad?.correo || '';
+            row['Seguridad Ocupacional - LinkedIn'] = c.encargados?.seguridad?.linkedin || Services.AIService.buildLinkedInRoleUrl(c.empresa, Config.ROLE_DEFINITIONS[2]);
+
+            return row;
+          });
+        },
+
+        exportExcel() {
+          const rows = this._buildRows();
+          if (!rows.length) {
+            UI.toast('No hay empresas para exportar.', 'error');
+            return;
+          }
+          const ws = XLSX.utils.json_to_sheet(rows);
+          const headers = Object.keys(rows[0]);
+          ws['!cols'] = headers.map(h => {
+            const maxLen = Math.max(h.length, ...rows.map(r => String(r[h] ?? '').length));
+            return { wch: Math.min(Math.max(maxLen + 2, 16), 44) };
+          });
+
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, 'Prospectos Provintec');
+          XLSX.writeFile(wb, `Provintec_Prospectos_${new Date().toISOString().slice(0, 10)}.xlsx`);
+          UI.toast(`Excel descargado con ${rows.length} empresas.`, 'success');
+        },
+
+        exportCSV() {
+          const rows = this._buildRows();
+          if (!rows.length) {
+            UI.toast('No hay empresas para exportar.', 'error');
+            return;
+          }
+          const ws = XLSX.utils.json_to_sheet(rows);
+          const csv = XLSX.utils.sheet_to_csv(ws);
+          const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Provintec_Prospectos_${new Date().toISOString().slice(0, 10)}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+          UI.toast(`CSV descargado con ${rows.length} empresas.`, 'success');
+        },
+
+        importFile(event) {
+          const file = event.target.files?.[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = e => {
+            try {
+              const data = new Uint8Array(e.target.result);
+              const wb = XLSX.read(data, { type: 'array' });
+              const sheet = wb.Sheets[wb.SheetNames[0]];
+              const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+              if (!rows.length) {
+                UI.toast('El archivo seleccionado está vacío.', 'error');
+                return;
+              }
+
+              let added = 0;
+              rows.forEach(r => {
+                const empresa = r['Empresa'] || r['empresa'] || r['NOMBRE'] || '';
+                if (!empresa) return;
+                const rec = {
+                  direccion: String(r['Dirección'] || '').trim(),
+                  encargados: {
+                    mantenimiento: {
+                      nombre: String(r['Mantenimiento - Nombre'] || '').trim(),
+                      telefono: String(r['Mantenimiento - Teléfono'] || '').trim(),
+                      correo: String(r['Mantenimiento - Correo'] || '').trim(),
+                      linkedin: Services.SearchEngine.safeUrl(String(r['Mantenimiento - LinkedIn'] || ''))
+                    },
+                    operaciones: {
+                      nombre: String(r['Operaciones - Nombre'] || '').trim(),
+                      telefono: String(r['Operaciones - Teléfono'] || '').trim(),
+                      correo: String(r['Operaciones - Correo'] || '').trim(),
+                      linkedin: Services.SearchEngine.safeUrl(String(r['Operaciones - LinkedIn'] || ''))
+                    },
+                    seguridad: {
+                      nombre: String(r['Seguridad Ocupacional - Nombre'] || '').trim(),
+                      telefono: String(r['Seguridad Ocupacional - Teléfono'] || '').trim(),
+                      correo: String(r['Seguridad Ocupacional - Correo'] || '').trim(),
+                      linkedin: Services.SearchEngine.safeUrl(String(r['Seguridad Ocupacional - LinkedIn'] || ''))
+                    }
+                  }
+                };
+                Store.schema.forEach(f => {
+                  rec[f.key] = String(r[f.label] ?? r[f.key] ?? '').trim();
+                });
+                if (!rec.empresa) rec.empresa = String(empresa).trim();
+                if (!rec.estado) rec.estado = 'Nuevo';
+                if (Store.addCompany(rec)) added++;
+              });
+
+              UI.renderAll();
+              UI.toast(`Importación lista: ${added} nuevas empresas agregadas.`, 'success');
+            } catch (err) {
+              console.error(err);
+              UI.toast('No se pudo leer el archivo.', 'error');
+            } finally {
+              event.target.value = '';
+            }
+          };
+          reader.readAsArrayBuffer(file);
+        }
+      }
+    };
+
+    /**
+     * 4. CAPA: UI
+     */
+    const UI = {
+      isBatchRunning: false,
+
+      init() {
+        this.populateFilters();
+        this.updateEngineIndicators();
+        this.renderAll();
+      },
+
+      escape(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+
+      toast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+          error: 'bg-red-900 text-red-50 border-red-700',
+          warning: 'bg-amber-900 text-amber-50 border-amber-700',
+          info: 'bg-provintec-dark text-white border-slate-700'
+        };
+        const icons = {
+          success: 'fa-circle-check text-emerald-400',
+          error: 'fa-triangle-exclamation text-red-400',
+          warning: 'fa-circle-exclamation text-amber-400',
+          info: 'fa-circle-info text-provintec-amber'
+        };
+        el.className = `pointer-events-auto animate-toast rounded-xl border shadow-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-start gap-2.5 ${colors[type] || colors.info}`;
+        el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5"></i><span class="flex-1">${this.escape(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+      },
+
+      updateEngineIndicators() {
+        const dot = document.getElementById('aiStatusDot');
+        const badge = document.getElementById('activeEngineBadge');
+        const hasSerper = !!Store.aiSettings.serperApiKey?.trim();
+        const hasTavily = !!Store.aiSettings.tavilyApiKey?.trim();
+        const hasGemini = !!Store.aiSettings.apiKey?.trim();
+
+        if (hasSerper) {
+          dot.className = 'fa-solid fa-circle text-[8px] text-emerald-400';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.textContent = hasGemini ? 'Motor: Google Maps (Serper) + Gemini' : 'Motor: Google Maps (Serper)';
+        } else if (hasTavily) {
+          dot.className = 'fa-solid fa-circle text-[8px] text-sky-400';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
+          badge.textContent = hasGemini ? 'Motor: Tavily + Gemini' : 'Motor: Tavily';
+        } else {
+          dot.className = 'fa-solid fa-circle text-[8px] text-amber-400';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+          badge.textContent = 'Motor: Tavily sin clave (configura Serper para Maps)';
+        }
+      },
+
+      populateFilters() {
+        document.getElementById('filterProvince').innerHTML =
+          `<option value="Todas">Todas las provincias</option>` +
+          Object.keys(Config.PROVINCES_CANTONS).map(p => `<option value="${p}">${p}</option>`).join('');
+
+        document.getElementById('filterSubsector').innerHTML =
+          `<option value="Todos">Todos los subsectores</option>` +
+          Config.SUBSECTORS.map(s => `<option value="${s}">${s}</option>`).join('');
+
+        document.getElementById('filterState').innerHTML =
+          `<option value="Todos">Todos los estados</option>` +
+          Config.LEAD_STATES.map(st => `<option value="${st}">${st}</option>`).join('');
+
+        this.refreshCantonOptions();
+      },
+
+      refreshCantonOptions() {
+        const prov = document.getElementById('filterProvince').value;
+        const list = prov === 'Todas'
+          ? [...new Set(Object.values(Config.PROVINCES_CANTONS).flat())].sort()
+          : (Config.PROVINCES_CANTONS[prov] || []);
+        document.getElementById('filterCanton').innerHTML =
+          `<option value="Todos">Todos los cantones</option>` +
+          list.map(c => `<option value="${c}">${c}</option>`).join('');
+      },
+
+      onProvinceFilterChange() {
+        Store.filters.province = document.getElementById('filterProvince').value;
+        Store.filters.canton = 'Todos';
+        this.refreshCantonOptions();
+        Store.pagination.page = 1;
+        this.renderAll();
+      },
+
+      onFilterChange() {
+        Store.filters.canton = document.getElementById('filterCanton').value;
+        Store.filters.subsector = document.getElementById('filterSubsector').value;
+        Store.filters.state = document.getElementById('filterState').value;
+        Store.filters.search = document.getElementById('filterSearch').value;
+        Store.pagination.page = 1;
+        this.renderAll();
+      },
+
+      resetFilters() {
+        document.getElementById('filterProvince').value = 'Todas';
+        document.getElementById('filterSubsector').value = 'Todos';
+        document.getElementById('filterState').value = 'Todos';
+        document.getElementById('filterSearch').value = '';
+        document.getElementById('discoverKeywordInput').value = '';
+        Store.filters = { province: 'Todas', canton: 'Todos', subsector: 'Todos', state: 'Todos', search: '' };
+        this.refreshCantonOptions();
+        Store.pagination.page = 1;
+        this.renderAll();
+      },
+
+      restoreInitialData() {
+        if (confirm('¿Restaurar las empresas iniciales de ejemplo? Esto reemplazará los registros actuales.')) {
+          Store.restoreSeeds();
+          Store.pagination.page = 1;
+          this.renderAll();
+          this.toast('Base inicial restaurada.', 'info');
+        }
+      },
+
+      onSort(key) {
+        if (Store.sort.key === key) {
+          Store.sort.dir = Store.sort.dir === 'asc' ? 'desc' : 'asc';
+        } else {
+          Store.sort.key = key;
+          Store.sort.dir = 'asc';
+        }
+        this.renderAll();
+      },
+
+      onPageSizeChange() {
+        Store.pagination.pageSize = parseInt(document.getElementById('pageSizeSelect').value, 10) || 10;
+        Store.pagination.page = 1;
+        this.renderAll();
+      },
+
+      changePage(delta) {
+        Store.pagination.page += delta;
+        this.renderAll();
+      },
+
+      getStateBadge(estado) {
+        const map = {
+          'Nuevo': 'bg-slate-100 text-slate-700 border-slate-200',
+          'Contactado': 'bg-sky-100 text-sky-800 border-sky-200',
+          'Reunión': 'bg-amber-100 text-amber-800 border-amber-200',
+          'Cotizado': 'bg-indigo-100 text-indigo-800 border-indigo-200',
+          'Cerrado': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          'Descartado': 'bg-red-100 text-red-700 border-red-200'
+        };
+        return map[estado] || map['Nuevo'];
+      },
+
+      renderKPIs(filteredCount) {
+        document.getElementById('kpiTotal').textContent = Store.companies.length;
+        document.getElementById('kpiFiltered').textContent = filteredCount;
+        document.getElementById('kpiCedis').textContent = Store.companies.filter(c =>
+          (c.subsector || '').toLowerCase().includes('cedis') ||
+          (c.empresa || '').toLowerCase().includes('cedis')
+        ).length;
+        document.getElementById('kpiWithContacts').textContent = Store.companies.filter(c =>
+          Store.countFilledRoles(c) > 0
+        ).length;
+      },
+
+      renderAll() {
+        const visibleFields = Store.schema.filter(f => f.visible);
+        const { items, total, totalPages, page } = Store.getPaginated();
+
+        this.renderKPIs(total);
+        document.getElementById('resultsSummary').textContent =
+          `Mostrando ${items.length} de ${total} empresas filtradas (${Store.companies.length} en total)`;
+
+        const sortIcon = key => {
+          if (Store.sort.key !== key) return 'fa-sort text-slate-500';
+          return Store.sort.dir === 'asc' ? 'fa-sort-up text-provintec-amber' : 'fa-sort-down text-provintec-amber';
+        };
+
+        document.getElementById('tableHead').innerHTML = `
+          <tr>
+            ${visibleFields.map(f => `
+              <th onclick="UI.onSort('${f.key}')" class="px-4 py-3 font-semibold whitespace-nowrap cursor-pointer hover:bg-slate-800 transition select-none">
+                <span class="inline-flex items-center gap-1.5">${this.escape(f.label)} <i class="fa-solid ${sortIcon(f.key)}"></i></span>
+              </th>
+            `).join('')}
+            <th onclick="UI.onSort('_rolesCount')" class="px-4 py-3 font-semibold whitespace-nowrap text-center cursor-pointer hover:bg-slate-800 transition select-none">
+              <span class="inline-flex items-center gap-1.5">Encargados <i class="fa-solid ${sortIcon('_rolesCount')}"></i></span>
+            </th>
+            <th class="px-4 py-3 font-semibold whitespace-nowrap text-center">Paso 2 · Ficha</th>
+            <th class="px-4 py-3 font-semibold whitespace-nowrap text-center">Acciones</th>
+          </tr>
+        `;
+
+        const tbody = document.getElementById('tableBody');
+        const empty = document.getElementById('emptyState');
+
+        if (!items.length) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+        } else {
+          empty.classList.add('hidden');
+          tbody.innerHTML = items.map(c => {
+            const filled = Store.countFilledRoles(c);
+            const roleBadgeClass = filled === 3
+              ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+              : filled > 0
+                ? 'bg-amber-100 text-amber-800 border-amber-200'
+                : 'bg-slate-100 text-slate-500 border-slate-200';
+
+            const tds = visibleFields.map(f => {
+              const val = c[f.key] ?? '';
+              if (f.key === 'empresa') {
+                const safeWeb = Services.SearchEngine.safeUrl(c.web);
+                return `<td class="px-4 py-3 font-bold text-provintec-dark whitespace-nowrap">
+                  <button onclick="UI.openDetailModal('${c.id}')" class="hover:text-provintec-amber text-left transition cursor-pointer">
+                    ${this.escape(val)}
+                  </button>
+                  ${safeWeb ? `<a href="${this.escape(safeWeb)}" target="_blank" rel="noopener" class="ml-1.5 text-slate-400 hover:text-provintec-amber text-xs" title="Sitio web"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
+                </td>`;
+              }
+              if (f.key === 'estado') {
+                return `<td class="px-4 py-3 whitespace-nowrap">
+                  <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${this.getStateBadge(val || 'Nuevo')}">
+                    ${this.escape(val || 'Nuevo')}
+                  </span>
+                </td>`;
+              }
+              if (f.key === 'subsector') {
+                const isCedis = String(val).toLowerCase().includes('cedis');
+                return `<td class="px-4 py-3 whitespace-nowrap">
+                  <span class="text-xs font-medium ${isCedis ? 'bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md' : 'text-slate-700'}">
+                    ${this.escape(val)}
+                  </span>
+                </td>`;
+              }
+              return `<td class="px-4 py-3 text-xs sm:text-sm text-slate-700 max-w-[240px] truncate" title="${this.escape(val)}">${this.escape(val || '—')}</td>`;
+            }).join('');
+
+            return `
+              <tr class="hover:bg-amber-50/40 transition">
+                ${tds}
+                <td class="px-4 py-3 whitespace-nowrap text-center">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${roleBadgeClass}">
+                    <i class="fa-solid fa-user-tie text-[10px]"></i> ${filled}/3
+                  </span>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap text-center">
+                  <button onclick="UI.openDetailModal('${c.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-provintec-slate hover:bg-provintec-dark text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-address-card text-provintec-amber"></i>
+                    Ver Ficha / Buscar Encargados
+                  </button>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap text-center">
+                  <div class="inline-flex items-center gap-1">
+                    <button onclick="UI.openCompanyModal('${c.id}')" title="Editar empresa" class="p-2 rounded-lg text-slate-500 hover:text-provintec-amber hover:bg-amber-50 transition cursor-pointer">
+                      <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                    <button onclick="UI.handleDeleteCompany('${c.id}')" title="Eliminar empresa" class="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                      <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('pageInfo').textContent = `Página ${page} de ${totalPages}`;
+        document.getElementById('btnPrevPage').disabled = page <= 1;
+        document.getElementById('btnNextPage').disabled = page >= totalPages;
+      },
+
+      // -------- Paso 1: Descubrimiento Real de Empresas --------
+      async handleDiscoverCompanies() {
+        const btn = document.getElementById('btnAISearchCompanies');
+        const keyword = document.getElementById('discoverKeywordInput').value;
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Buscando en Maps/Web...`;
+
+        try {
+          const res = await Services.AIService.discoverCompanies({
+            ...Store.filters,
+            keyword
+          });
+          Store.pagination.page = 1;
+          this.renderAll();
+          this.toast(`[${res.engineUsed}] ${res.added} empresas reales agregadas (${res.skipped} ya existían).`, 'success');
+        } catch (err) {
+          this.toast(err.message || 'Error al buscar empresas reales.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-magnifying-glass-location"></i> Buscar Empresas Reales`;
+        }
+      },
+
+      // -------- Paso 2: Búsqueda por Lote --------
+      async handleBatchFindContacts() {
+        if (this.isBatchRunning) return;
+        const targets = Store.getSortedFiltered();
+        if (!targets.length) {
+          this.toast('No hay empresas visibles para procesar.', 'warning');
+          return;
+        }
+
+        if (!confirm(`Se consultarán LinkedIn y sitios web oficiales para ${targets.length} empresas visibles. ¿Deseas continuar?`)) {
+          return;
+        }
+
+        this.isBatchRunning = true;
+        const btn = document.getElementById('btnBatchContacts');
+        const bar = document.getElementById('batchProgressBar');
+        const fill = document.getElementById('batchProgressFill');
+        const countEl = document.getElementById('batchProgressCount');
+        const textEl = document.getElementById('batchProgressText');
+
+        btn.disabled = true;
+        bar.classList.remove('hidden');
+
+        let done = 0;
+        let errors = 0;
+        for (const comp of targets) {
+          textEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Buscando en LinkedIn y web de <strong>${this.escape(comp.empresa)}</strong>...`;
+          countEl.textContent = `${done} / ${targets.length}`;
+          fill.style.width = `${Math.round((done / targets.length) * 100)}%`;
+
+          try {
+            await Services.AIService.findContactsForCompany(comp);
+          } catch (err) {
+            errors++;
+            console.error(`Error con ${comp.empresa}:`, err);
+          }
+          done++;
+          this.renderAll();
+          // Pequeña pausa anti-429 entre empresas
+          if (done < targets.length) {
+            await new Promise(r => setTimeout(r, 900));
+          }
+        }
+
+        fill.style.width = '100%';
+        countEl.textContent = `${done} / ${targets.length}`;
+        this.toast(
+          `Lote finalizado: ${done - errors} empresas consultadas${errors ? `, ${errors} con error` : ''}.`,
+          errors ? 'warning' : 'success'
+        );
+
+        setTimeout(() => {
+          bar.classList.add('hidden');
+          fill.style.width = '0%';
+        }, 1800);
+
+        btn.disabled = false;
+        this.isBatchRunning = false;
+      },
+
+      // -------- Modal: Ficha de Empresa y 3 Encargados --------
+      openDetailModal(companyId) {
+        const company = Store.getById(companyId);
+        if (!company) return;
+        Store.activeCompanyId = companyId;
+        this.renderDetailModal(company);
+        document.getElementById('detailModal').classList.remove('hidden');
+      },
+
+      renderDetailModal(company) {
+        document.getElementById('detailCompanyName').textContent = company.empresa;
+        document.getElementById('detailCompanyMeta').textContent = `${company.subsector || ''} · ${company.canton || ''}, ${company.provincia || ''}`;
+        document.getElementById('detailStateBadge').textContent = company.estado || 'Nuevo';
+        document.getElementById('detailPhone').textContent = company.telefono || '—';
+        document.getElementById('detailEmail').textContent = company.correo || '—';
+        document.getElementById('detailProduct').textContent = company.productoInteres || '—';
+
+        const addrWrap = document.getElementById('detailAddressWrap');
+        if (company.direccion) {
+          document.getElementById('detailAddress').textContent = company.direccion;
+          addrWrap.classList.remove('hidden');
+        } else {
+          addrWrap.classList.add('hidden');
+        }
+
+        const notesWrap = document.getElementById('detailNotesWrap');
+        if (company.notas) {
+          document.getElementById('detailNotes').textContent = company.notas;
+          notesWrap.classList.remove('hidden');
+        } else {
+          notesWrap.classList.add('hidden');
+        }
+
+        const sourcesWrap = document.getElementById('detailSourcesWrap');
+        const sourcesList = document.getElementById('detailSourcesList');
+        if (Array.isArray(company.fuentes) && company.fuentes.length) {
+          sourcesList.innerHTML = company.fuentes
+            .filter(s => Services.SearchEngine.safeUrl(s.url))
+            .map(s => `<a href="${this.escape(s.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-800 border border-slate-200 text-[11px] max-w-[230px] truncate" title="${this.escape(s.title)}">
+              <i class="fa-solid fa-link text-[9px] text-slate-400"></i>${this.escape(s.title || s.url)}
+            </a>`)
+            .join('');
+          sourcesWrap.classList.remove('hidden');
+        } else {
+          sourcesWrap.classList.add('hidden');
+        }
+
+        const webLink = document.getElementById('detailWebLink');
+        const safeWeb = Services.SearchEngine.safeUrl(company.web);
+        if (safeWeb) {
+          webLink.href = safeWeb;
+          webLink.classList.remove('hidden');
+        } else {
+          webLink.classList.add('hidden');
+        }
+
+        document.getElementById('detailContactsUpdated').textContent = company.contactsFetchedAt
+          ? `Última búsqueda real: ${company.contactsFetchedAt}`
+          : 'Sin consulta aún';
+
+        const colorStyles = {
+          amber: { border: 'border-amber-200', header: 'bg-amber-50 text-amber-900', icon: 'bg-amber-500 text-provintec-dark' },
+          sky: { border: 'border-sky-200', header: 'bg-sky-50 text-sky-900', icon: 'bg-sky-600 text-white' },
+          emerald: { border: 'border-emerald-200', header: 'bg-emerald-50 text-emerald-900', icon: 'bg-emerald-600 text-white' }
+        };
+
+        document.getElementById('contactsCardsGrid').innerHTML = Config.ROLE_DEFINITIONS.map(role => {
+          const st = colorStyles[role.color] || colorStyles.amber;
+          const person = company.encargados?.[role.key] || { nombre: '', telefono: '', correo: '', linkedin: '' };
+          const gUrl = Services.AIService.buildGoogleRoleUrl(company.empresa, role);
+          const lUrl = Services.AIService.buildLinkedInRoleUrl(company.empresa, role);
+          const directLinkedIn = Services.SearchEngine.safeUrl(person.linkedin);
+
+          return `
+            <div class="bg-white rounded-xl border ${st.border} shadow-sm overflow-hidden flex flex-col">
+              <div class="px-4 py-3 ${st.header} flex items-center justify-between gap-2 border-b ${st.border}">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg ${st.icon} flex items-center justify-center shrink-0">
+                    <i class="fa-solid ${role.icon} text-sm"></i>
+                  </div>
+                  <h5 class="text-xs font-extrabold leading-tight">${role.label}</h5>
+                </div>
+                ${directLinkedIn ? `<a href="${this.escape(directLinkedIn)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold hover:bg-sky-700 shrink-0" title="Abrir perfil real encontrado"><i class="fa-brands fa-linkedin mr-1"></i>Perfil</a>` : ''}
+              </div>
+
+              <div class="p-4 space-y-3 flex-1">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre</label>
+                  <input id="role_${role.key}_nombre" type="text" value="${this.escape(person.nombre)}" placeholder="Nombre del encargado" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Teléfono</label>
+                  <input id="role_${role.key}_telefono" type="text" value="${this.escape(person.telefono)}" placeholder="Ej: 2222-3333 / 8888-9999" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Correo electrónico</label>
+                  <input id="role_${role.key}_correo" type="email" value="${this.escape(person.correo)}" placeholder="correo@empresa.com" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">URL LinkedIn (Directa)</label>
+                  <input id="role_${role.key}_linkedin" type="url" value="${this.escape(person.linkedin || '')}" placeholder="https://www.linkedin.com/in/..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+                </div>
+              </div>
+
+              <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center gap-2">
+                <a href="${gUrl}" target="_blank" rel="noopener" class="flex-1 text-center py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition">
+                  <i class="fa-brands fa-google text-red-500 mr-1"></i>Google
+                </a>
+                <a href="${lUrl}" target="_blank" rel="noopener" class="flex-1 text-center py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold border border-sky-200 transition">
+                  <i class="fa-brands fa-linkedin mr-1"></i>Buscar LinkedIn
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      async handleFetchContactsForActiveCompany() {
+        const company = Store.getById(Store.activeCompanyId);
+        if (!company) return;
+
+        const btn = document.getElementById('btnFetchContactsInside');
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Buscando en Web + LinkedIn...`;
+
+        try {
+          await Services.AIService.findContactsForCompany(company);
+          const refreshed = Store.getById(company.id);
+          this.renderDetailModal(refreshed);
+          this.renderAll();
+          this.toast(`Búsqueda real completada para ${company.empresa}.`, 'success');
+        } catch (err) {
+          this.toast(err.message || 'Error consultando encargados.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Buscar Encargados Reales (Web + LinkedIn)`;
+        }
+      },
+
+      saveActiveCompanyContacts() {
+        const company = Store.getById(Store.activeCompanyId);
+        if (!company) return;
+
+        const updatedEncargados = {};
+        Config.ROLE_DEFINITIONS.forEach(role => {
+          updatedEncargados[role.key] = {
+            nombre: document.getElementById(`role_${role.key}_nombre`).value.trim(),
+            telefono: document.getElementById(`role_${role.key}_telefono`).value.trim(),
+            correo: document.getElementById(`role_${role.key}_correo`).value.trim(),
+            linkedin: Services.SearchEngine.safeUrl(document.getElementById(`role_${role.key}_linkedin`).value.trim())
+          };
+        });
+
+        Store.updateCompany(company.id, { encargados: updatedEncargados });
+        this.renderAll();
+        this.toast(`Ficha de encargados guardada para ${company.empresa}.`, 'success');
+      },
+
+      editActiveCompany() {
+        const id = Store.activeCompanyId;
+        this.closeModal('detailModal');
+        if (id) this.openCompanyModal(id);
+      },
+
+      // -------- Modales Auxiliares --------
+      closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      },
+
+      openAIModal() {
+        document.getElementById('serperApiKeyInput').value = Store.aiSettings.serperApiKey || '';
+        document.getElementById('tavilyApiKeyInput').value = Store.aiSettings.tavilyApiKey || '';
+        document.getElementById('aiApiKeyInput').value = Store.aiSettings.apiKey || '';
+
+        const modelSelect = document.getElementById('aiModelSelect');
+        if (Array.isArray(Store.aiSettings.availableModels) && Store.aiSettings.availableModels.length) {
+          modelSelect.innerHTML = Store.aiSettings.availableModels
+            .map(m => `<option value="${this.escape(m)}">${this.escape(m)}</option>`)
+            .join('');
+        }
+        modelSelect.value = Store.aiSettings.model || 'gemini-2.5-flash';
+        document.getElementById('aiUseSearchCheckbox').checked = !!Store.aiSettings.useSearch;
+        document.getElementById('aiTestResult').classList.add('hidden');
+        document.getElementById('aiModal').classList.remove('hidden');
+      },
+
+      toggleApiKeyVisibility() {
+        const inp = document.getElementById('aiApiKeyInput');
+        const eye = document.getElementById('eyeIcon');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        eye.className = inp.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+      },
+
+      async handleTestAI() {
+        const btn = document.getElementById('btnTestAI');
+        const box = document.getElementById('aiTestResult');
+        const settings = {
+          serperApiKey: document.getElementById('serperApiKeyInput').value.trim(),
+          tavilyApiKey: document.getElementById('tavilyApiKeyInput').value.trim(),
+          apiKey: document.getElementById('aiApiKeyInput').value.trim()
+        };
+
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1"></i>Probando...`;
+        box.classList.add('hidden');
+
+        try {
+          const checks = await Services.AIService.testConnections(settings);
+          box.className = 'rounded-lg p-3 text-xs font-medium border bg-emerald-50 text-emerald-800 border-emerald-200';
+          box.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>${checks.map(c => this.escape(c)).join(' &nbsp;|&nbsp; ')}`;
+        } catch (err) {
+          box.className = 'rounded-lg p-3 text-xs font-medium border bg-red-50 text-red-800 border-red-200';
+          box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i>${this.escape(err.message)}`;
+        } finally {
+          box.classList.remove('hidden');
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-plug mr-1"></i>Probar conexiones`;
+        }
+      },
+
+      saveAISettings() {
+        Store.aiSettings.serperApiKey = document.getElementById('serperApiKeyInput').value.trim();
+        Store.aiSettings.tavilyApiKey = document.getElementById('tavilyApiKeyInput').value.trim();
+        Store.aiSettings.apiKey = document.getElementById('aiApiKeyInput').value.trim();
+        Store.aiSettings.model = document.getElementById('aiModelSelect').value;
+        Store.aiSettings.useSearch = document.getElementById('aiUseSearchCheckbox').checked;
+        Store.saveAll();
+        this.updateEngineIndicators();
+        this.closeModal('aiModal');
+        this.toast('Configuración de búsqueda e IA guardada.', 'success');
+      },
+
+      openCompanyModal(id = null) {
+        const existing = id ? Store.getById(id) : null;
+        document.getElementById('editCompanyId').value = existing ? existing.id : '';
+        document.getElementById('companyModalTitle').innerHTML = existing
+          ? `<i class="fa-solid fa-pen-to-square text-provintec-amber"></i> Editar Empresa`
+          : `<i class="fa-solid fa-building-circle-plus text-provintec-amber"></i> Nueva Empresa`;
+
+        document.getElementById('companyFormFields').innerHTML = Store.schema.map(f => {
+          const val = existing ? (existing[f.key] ?? '') : (f.key === 'estado' ? 'Nuevo' : '');
+          const req = f.required ? 'required' : '';
+          let fieldHtml = '';
+
+          if (f.type === 'select_province') {
+            const opts = Object.keys(Config.PROVINCES_CANTONS);
+            fieldHtml = `<select name="${f.key}" ${req} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-provintec-amber">
+              ${opts.map(p => `<option value="${p}" ${val === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>`;
+          } else if (f.type === 'select_subsector') {
+            const opts = [...Config.SUBSECTORS];
+            if (val && !opts.includes(val)) opts.unshift(val);
+            fieldHtml = `<select name="${f.key}" ${req} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-provintec-amber">
+              ${opts.map(s => `<option value="${this.escape(s)}" ${val === s ? 'selected' : ''}>${this.escape(s)}</option>`).join('')}
+            </select>`;
+          } else if (f.type === 'select_state') {
+            fieldHtml = `<select name="${f.key}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-provintec-amber">
+              ${Config.LEAD_STATES.map(st => `<option value="${st}" ${val === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>`;
+          } else if (f.type === 'textarea') {
+            fieldHtml = `<textarea name="${f.key}" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber">${this.escape(val)}</textarea>`;
+          } else {
+            const typeAttr = ['date', 'number', 'email', 'url'].includes(f.type) ? f.type : 'text';
+            fieldHtml = `<input type="${typeAttr}" name="${f.key}" value="${this.escape(val)}" ${req} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />`;
+          }
+
+          return `<div class="${f.type === 'textarea' ? 'sm:col-span-2' : ''}">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">${this.escape(f.label)} ${f.required ? '<span class="text-red-500">*</span>' : ''}</label>
+            ${fieldHtml}
+          </div>`;
+        }).join('');
+
+        document.getElementById('companyModal').classList.remove('hidden');
+      },
+
+      handleSaveCompany(e) {
+        e.preventDefault();
+        const fd = new FormData(document.getElementById('companyForm'));
+        const editId = document.getElementById('editCompanyId').value;
+        const record = {};
+        Store.schema.forEach(f => {
+          record[f.key] = String(fd.get(f.key) ?? '').trim();
+        });
+
+        if (editId) {
+          Store.updateCompany(editId, record);
+          this.toast('Empresa actualizada.', 'success');
+        } else {
+          const created = Store.addCompany(record);
+          if (!created) {
+            this.toast('Ya existe una empresa con ese nombre.', 'warning');
+            return;
+          }
+          this.toast('Empresa agregada correctamente.', 'success');
+        }
+
+        this.closeModal('companyModal');
+        this.renderAll();
+      },
+
+      handleDeleteCompany(id) {
+        const target = Store.getById(id);
+        if (!target) return;
+        if (confirm(`¿Eliminar la empresa "${target.empresa}" y su ficha de encargados?`)) {
+          Store.deleteCompany(id);
+          this.renderAll();
+          this.toast('Empresa eliminada.', 'info');
+        }
+      },
+
+      openFieldsModal() {
+        this.renderFieldsList();
+        document.getElementById('fieldsModal').classList.remove('hidden');
+      },
+
+      renderFieldsList() {
+        document.getElementById('fieldsList').innerHTML = Store.schema.map((f, idx) => `
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50/40 cursor-pointer">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" ${f.visible ? 'checked' : ''} ${f.locked ? 'disabled' : ''} onchange="UI.toggleField(${idx})" class="w-4 h-4 accent-amber-500 rounded" />
+              <span class="text-sm font-medium text-slate-800">${this.escape(f.label)}</span>
+            </div>
+            ${f.custom ? `<button type="button" onclick="UI.removeCustomField(event, ${idx})" class="text-slate-400 hover:text-red-500 text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>` : ''}
+          </label>
+        `).join('');
+      },
+
+      toggleField(idx) {
+        Store.schema[idx].visible = !Store.schema[idx].visible;
+        Store.saveAll();
+        this.renderAll();
+      },
+
+      handleAddCustomField() {
+        const label = document.getElementById('newFieldLabel').value.trim();
+        const type = document.getElementById('newFieldType').value;
+        if (!label) return;
+
+        const key = 'custom_' + label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
+        if (Store.schema.some(f => f.key === key)) {
+          this.toast('Ya existe un campo con ese nombre.', 'warning');
+          return;
+        }
+
+        Store.schema.push({ key, label, type, visible: true, custom: true });
+        document.getElementById('newFieldLabel').value = '';
+        Store.saveAll();
+        this.renderFieldsList();
+        this.renderAll();
+        this.toast(`Campo "${label}" agregado.`, 'success');
+      },
+
+      removeCustomField(e, idx) {
+        e.preventDefault();
+        e.stopPropagation();
+        const f = Store.schema[idx];
+        if (confirm(`¿Eliminar el campo "${f.label}"?`)) {
+          Store.schema.splice(idx, 1);
+          Store.saveAll();
+          this.renderFieldsList();
+          this.renderAll();
+        }
+      }
+    };
+
+    // Arranque
+    window.addEventListener('DOMContentLoaded', () => {
+      Store.init();
+      UI.init();
+    });
+  </script>
+</body>
+</html>
