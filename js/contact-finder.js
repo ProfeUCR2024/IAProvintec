@@ -156,12 +156,12 @@ const ContactFinder = {
   },
 
   /** Extrae candidatos (persona+rol+puntaje) de una lista de resultados. */
-  _collectCandidates(results, profile, roles) {
+  _collectCandidates(results, profile, roles, blocked = new Set()) {
     const out = [];
     for (const r of results) {
       if (Filters.isJobSite(r.url)) continue;
       const person = this._parseLinkedIn(r);
-      if (!person || !this._isPlausibleName(person.nombre, profile)) continue;
+      if (!person || blocked.has(person.linkedin) || !this._isPlausibleName(person.nombre, profile)) continue;
       for (const role of roles) {
         const s = this._scorePerson(person, role, profile);
         if (s && s.score >= this.MIN_SCORE) {
@@ -331,6 +331,7 @@ REGLAS: copia el nombre y el cargo tal como aparecen; no inventes ni completes d
     const profile = Filters.companyProfile(company.empresa, company.web);
     const warnings = [];
     const sources = [];
+    const blocked = Store.blockedProfilesFor(company.empresa);
     let okSearches = 0;
     let failedSearches = 0;
 
@@ -358,7 +359,7 @@ REGLAS: copia el nombre y el cargo tal como aparecen; no inventes ni completes d
       })
     ]);
 
-    let candidates = this._collectCandidates(pool, profile, roles);
+    let candidates = this._collectCandidates(pool, profile, roles, blocked);
     let { byRole } = this._assign(candidates);
 
     // 2) Consultas por rol sólo donde falta un candidato de confianza media/alta.
@@ -370,7 +371,7 @@ REGLAS: copia el nombre y el cargo tal como aparecen; no inventes ni completes d
       num: 10
     }).then(results => ({ role, results }))));
     roleResults.forEach(({ role, results }) => {
-      candidates.push(...this._collectCandidates(results, profile, [role]));
+      candidates.push(...this._collectCandidates(results, profile, [role], blocked));
     });
     const assigned = this._assign(candidates);
     byRole = assigned.byRole;
@@ -426,6 +427,10 @@ REGLAS: copia el nombre y el cargo tal como aparecen; no inventes ni completes d
     for (const role of roles) {
       const prev = { ...this.emptyContact(), ...(company.encargados?.[role.key] || {}) };
       const next = contacts[role.key];
+      // Un contacto automático cuyo perfil fue descartado no se conserva.
+      if (prev.origen !== 'manual' && prev.linkedin && blocked.has(prev.linkedin.split('?')[0])) {
+        Object.assign(prev, this.emptyContact());
+      }
       if (prev.origen === 'manual') {
         merged[role.key] = {
           ...prev,

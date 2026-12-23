@@ -19,3 +19,5 @@ js/main.js              Arranque
 
 Los scripts son clásicos (no módulos ES) para que la app funcione abriendo el
 archivo directamente. El orden de carga importa: config → filters → store → services → contact-finder → ui → main.
+
+Historial de versiones en `CHANGELOG.md`.

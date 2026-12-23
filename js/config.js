@@ -7,11 +7,24 @@
  * 1. CAPA: CONFIG
  */
 const Config = {
+  APP_VERSION: '0.3.0',
+
   STORAGE_KEYS: {
     COMPANIES: 'provintec_v3_companies',
     SCHEMA: 'provintec_v3_schema',
-    AI_SETTINGS: 'provintec_v3_ai_settings'
+    AI_SETTINGS: 'provintec_v3_ai_settings',
+    BLOCKLIST: 'provintec_v3_blocklist'
   },
+
+  /** Motivos para eliminar una empresa. block=false: no se agrega a la lista de descartados. */
+  DISCARD_REASONS: [
+    { key: 'oferta_laboral', label: 'Oferta laboral / anuncio de empleo', block: true },
+    { key: 'no_cliente', label: 'No es cliente potencial', block: true },
+    { key: 'fuera_territorio', label: 'Fuera de mi territorio', block: true },
+    { key: 'cerrada', label: 'Empresa cerrada o sin operación', block: true },
+    { key: 'duplicado', label: 'Duplicado', block: false },
+    { key: 'otro', label: 'Otro', block: true }
+  ],
 
   PROVINCES_CANTONS: {
     'San José': ['San José', 'Escazú', 'Santa Ana', 'Desamparados', 'Curridabat', 'Goicoechea', 'Tibás', 'Moravia', 'Montes de Oca', 'Alajuelita', 'Coronado', 'Pérez Zeledón'],

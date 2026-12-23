@@ -33,6 +33,10 @@ const Store = {
     pageSize: 10
   },
   activeCompanyId: null,
+  /** Lista de descartados: empresas y perfiles que no deben volver a aparecer en búsquedas. */
+  blocklist: [],
+  /** Selección múltiple de la tabla (estado de UI, no se persiste). */
+  selectedIds: new Set(),
 
   init() {
     this.schema = this._loadJSON(Config.STORAGE_KEYS.SCHEMA, Config.DEFAULT_SCHEMA);
@@ -44,6 +48,8 @@ const Store = {
       serperApiKey: savedAI.serperApiKey || this.aiSettings.serperApiKey
     };
     this.companies = this.companies.map(c => this._normalizeCompany(c));
+    const savedBlocklist = this._loadJSON(Config.STORAGE_KEYS.BLOCKLIST, []);
+    this.blocklist = Array.isArray(savedBlocklist) ? savedBlocklist : [];
     this.saveAll();
   },
   _normalizeCompany(c) {
@@ -78,6 +84,7 @@ const Store = {
       localStorage.setItem(Config.STORAGE_KEYS.COMPANIES, JSON.stringify(this.companies));
       localStorage.setItem(Config.STORAGE_KEYS.SCHEMA, JSON.stringify(this.schema));
       localStorage.setItem(Config.STORAGE_KEYS.AI_SETTINGS, JSON.stringify(this.aiSettings));
+      localStorage.setItem(Config.STORAGE_KEYS.BLOCKLIST, JSON.stringify(this.blocklist));
     } catch (err) {
       console.error('Error persistiendo en localStorage:', err);
     }
@@ -118,7 +125,119 @@ const Store = {
   },
 
   deleteCompany(id) {
-    this.companies = this.companies.filter(c => c.id !== id);
+    return this.removeCompanies([id]);
+  },
+
+  // ---------------- Eliminación, descartes y deshacer ----------------
+
+  _newId(prefix) {
+    return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  },
+
+  /** Entrada de lista de descartados para una empresa (nombre exacto, dominio propio y URLs de origen). */
+  _blockEntryForCompany(company, motivo) {
+    const web = String(company.web || '');
+    const host = Filters.hostOf(web);
+    // Nunca se bloquea un dominio compartido (redes, portales, Google Maps).
+    const ownHost = host && !Filters.isNewsOrSocial(web) && !Filters.isJobSite(web) &&
+      !/(^|\.)(google\.[a-z.]+|goo\.gl|wa\.me|linktr\.ee|sites\.google\.com)$/.test(host) ? host : '';
+    const urls = (company.fuentes || [])
+      .map(f => f.url)
+      .filter(u => u && !/google\.[a-z.]+\/(maps|\?cid)|maps\.google/i.test(u));
+    return {
+      id: this._newId('b'),
+      tipo: 'empresa',
+      empresa: company.empresa,
+      nombre: Filters.words(company.empresa),
+      dominio: ownHost,
+      urls: [...new Set(urls)].slice(0, 10),
+      motivo,
+      fecha: new Date().toLocaleString('es-CR')
+    };
+  },
+
+  /**
+   * Elimina empresas. Si `bloquear`, quedan en la lista de descartados para no volver a aparecer.
+   * Devuelve un "recibo" que permite deshacer con restoreRemoval().
+   */
+  removeCompanies(ids, { motivo = '', bloquear = false } = {}) {
+    const idSet = new Set(ids);
+    const removed = [];
+    this.companies.forEach((c, index) => {
+      if (idSet.has(c.id)) removed.push({ company: c, index });
+    });
+    if (!removed.length) return null;
+    const blockEntries = bloquear ? removed.map(r => this._blockEntryForCompany(r.company, motivo)) : [];
+    this.companies = this.companies.filter(c => !idSet.has(c.id));
+    this.blocklist.push(...blockEntries);
+    ids.forEach(id => this.selectedIds.delete(id));
+    if (idSet.has(this.activeCompanyId)) this.activeCompanyId = null;
+    this.saveAll();
+    return { removed, blockIds: blockEntries.map(b => b.id) };
+  },
+
+  /** Deshace removeCompanies(): reinserta en su posición original y quita los descartes creados. */
+  restoreRemoval(receipt) {
+    if (!receipt) return;
+    [...receipt.removed]
+      .sort((a, b) => a.index - b.index)
+      .forEach(({ company, index }) => {
+        if (!this.companies.some(c => c.id === company.id)) {
+          this.companies.splice(Math.min(index, this.companies.length), 0, company);
+        }
+      });
+    const blockIds = new Set(receipt.blockIds || []);
+    this.blocklist = this.blocklist.filter(b => !blockIds.has(b.id));
+    this.saveAll();
+  },
+
+  /** ¿Una empresa (o resultado web) fue descartada antes? */
+  isCompanyBlocked({ empresa = '', web = '', url = '' } = {}) {
+    const name = Filters.words(empresa);
+    const host = Filters.hostOf(web);
+    return this.blocklist.some(b => b.tipo === 'empresa' && (
+      (name && b.nombre === name) ||
+      (host && b.dominio && host === b.dominio) ||
+      (url && (b.urls || []).includes(url)) ||
+      (web && (b.urls || []).includes(web))
+    ));
+  },
+
+  /** Descarta un perfil de LinkedIn como contacto de una empresa (no se vuelve a sugerir para ella). */
+  blockProfile(company, { linkedin = '', nombre = '', roleKey = '', motivo = 'Contacto equivocado' }) {
+    const url = String(linkedin || '').split('?')[0];
+    if (!url) return null;
+    const entry = {
+      id: this._newId('b'),
+      tipo: 'perfil',
+      empresa: company.empresa,
+      empresaNombre: Filters.words(company.empresa),
+      linkedin: url,
+      nombre,
+      rol: roleKey,
+      motivo,
+      fecha: new Date().toLocaleString('es-CR')
+    };
+    this.blocklist.push(entry);
+    this.saveAll();
+    return entry;
+  },
+
+  /** Perfiles descartados para una empresa. */
+  blockedProfilesFor(companyName) {
+    const name = Filters.words(companyName);
+    return new Set(this.blocklist
+      .filter(b => b.tipo === 'perfil' && b.empresaNombre === name)
+      .map(b => b.linkedin));
+  },
+
+  unblock(blockId) {
+    this.blocklist = this.blocklist.filter(b => b.id !== blockId);
+    this.saveAll();
+  },
+
+  clearBlocklist() {
+    this.blocklist = [];
     this.saveAll();
   },
 

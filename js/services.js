@@ -464,6 +464,7 @@ const Services = {
       const save = (record, { needsLocationCheck = false } = {}) => {
         const name = String(record.empresa || '').trim();
         if (Filters.isBadCompanyName(name)) return reject('nombre no válido');
+        if (Store.isCompanyBlocked({ empresa: name, web: record.web, url: record.fuentes?.[0]?.url })) return reject('descartada antes');
         if (needsLocationCheck && Filters.costaRicaSignal(`${record.direccion} ${record._evidence || ''}`) < 0) return reject('fuera de Costa Rica');
         delete record._evidence;
         const ok = Store.addCompany({
@@ -666,6 +667,7 @@ Regla estricta: copia el nombre como aparece; si un dato no aparece en el result
           successfulSearches++;
           const match = results.find(item =>
             matchesCompany(item.title) &&
+            !Store.isCompanyBlocked({ empresa: item.title, web: item.website || '', url: item.url || '' }) &&
             !Filters.isJobPosting({ title: item.title, snippet: item.snippet || '', url: item.url || item.website || '' }) &&
             !Filters.isNewsOrSocial(item.url || '')
           );
@@ -699,6 +701,9 @@ Regla estricta: copia el nombre como aparece; si un dato no aparece en el result
       }
 
       if (!result) {
+        if (Store.isCompanyBlocked({ empresa: cleanName })) {
+          throw new Error(`"${cleanName}" está en la lista de descartados. Restáurala desde "Descartados" si quieres volver a buscarla.`);
+        }
         if (searchErrors.length && successfulSearches === 0) {
           throw new Error(`No se pudo completar la búsqueda de "${cleanName}". ${searchErrors.join(' | ')}`);
         }

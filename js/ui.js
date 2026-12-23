@@ -10,6 +10,10 @@ const UI = {
   isBatchRunning: false,
 
   init() {
+    const versionEl = document.getElementById('appVersion');
+    if (versionEl) versionEl.textContent = Config.APP_VERSION;
+    document.getElementById('deleteReason').innerHTML = Config.DISCARD_REASONS
+      .map(r => `<option value="${r.key}">${this.escape(r.label)}</option>`).join('');
     this.populateFilters();
     this.updateEngineIndicators();
     this.renderAll();
@@ -24,7 +28,10 @@ const UI = {
       .replace(/'/g, '&#39;');
   },
 
-  toast(message, type = 'info') {
+  /**
+   * Aviso flotante. options.action = { label, onClick } agrega un botón (ej. "Deshacer").
+   */
+  toast(message, type = 'info', options = {}) {
     const container = document.getElementById('toastContainer');
     const el = document.createElement('div');
     const colors = {
@@ -41,8 +48,19 @@ const UI = {
     };
     el.className = `pointer-events-auto animate-toast rounded-xl border shadow-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-start gap-2.5 ${colors[type] || colors.info}`;
     el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5"></i><span class="flex-1">${this.escape(message)}</span>`;
+    if (options.action) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shrink-0 px-2.5 py-0.5 rounded-md bg-white/15 hover:bg-white/25 font-bold text-xs uppercase tracking-wide cursor-pointer';
+      btn.textContent = options.action.label;
+      btn.onclick = () => {
+        el.remove();
+        options.action.onClick();
+      };
+      el.appendChild(btn);
+    }
     container.appendChild(el);
-    setTimeout(() => el.remove(), 5000);
+    setTimeout(() => el.remove(), options.duration || (options.action ? 9000 : 5000));
   },
 
   updateEngineIndicators() {
@@ -191,8 +209,17 @@ const UI = {
       return Store.sort.dir === 'asc' ? 'fa-sort-up text-provintec-amber' : 'fa-sort-down text-provintec-amber';
     };
 
+    // Selección: se descartan ids que ya no existen.
+    const existingIds = new Set(Store.companies.map(c => c.id));
+    [...Store.selectedIds].forEach(id => { if (!existingIds.has(id)) Store.selectedIds.delete(id); });
+    const pageAllSelected = items.length > 0 && items.every(c => Store.selectedIds.has(c.id));
+    this.renderSelectionState();
+
     document.getElementById('tableHead').innerHTML = `
       <tr>
+        <th class="pl-4 pr-1 py-3 w-8">
+          <input type="checkbox" ${pageAllSelected ? 'checked' : ''} onchange="UI.toggleSelectPage(this.checked)" title="Seleccionar las empresas de esta página" aria-label="Seleccionar página" class="accent-amber-500 w-4 h-4 cursor-pointer" />
+        </th>
         ${visibleFields.map(f => `
           <th onclick="UI.onSort('${f.key}')" class="px-4 py-3 font-semibold whitespace-nowrap cursor-pointer hover:bg-slate-800 transition select-none">
             <span class="inline-flex items-center gap-1.5">${this.escape(f.label)} <i class="fa-solid ${sortIcon(f.key)}"></i></span>
@@ -251,8 +278,12 @@ const UI = {
           return `<td class="px-4 py-3 text-xs sm:text-sm text-slate-700 max-w-[240px] truncate" title="${this.escape(val)}">${this.escape(val || '—')}</td>`;
         }).join('');
 
+        const selected = Store.selectedIds.has(c.id);
         return `
-          <tr class="hover:bg-amber-50/40 transition">
+          <tr class="${selected ? 'bg-amber-50' : 'hover:bg-amber-50/40'} transition">
+            <td class="pl-4 pr-1 py-3">
+              <input type="checkbox" ${selected ? 'checked' : ''} onchange="UI.toggleSelect('${c.id}', this.checked)" aria-label="Seleccionar ${this.escape(c.empresa)}" class="accent-amber-500 w-4 h-4 cursor-pointer" />
+            </td>
             ${tds}
             <td class="px-4 py-3 whitespace-nowrap text-center">
               <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${roleBadgeClass}">
@@ -513,8 +544,11 @@ const UI = {
                 </div>
               </div>
             </div>
+            <div class="flex items-center gap-1 shrink-0">
             ${directLinkedIn ? `<a href="${this.escape(directLinkedIn)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold hover:bg-sky-700 shrink-0" title="Abrir perfil real encontrado"><i class="fa-brands fa-linkedin mr-1"></i>Perfil</a>` : ''}
             ${directProfile ? `<a href="${this.escape(directProfile)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700 shrink-0" title="Abrir fuente del perfil"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Fuente</a>` : ''}
+            ${person.nombre || person.correo || person.telefono || person.linkedin ? `<button type="button" onclick="UI.clearRoleContact('${role.key}')" class="w-6 h-6 rounded text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer" title="Contacto equivocado: limpiar${person.linkedin ? ' y no volver a sugerir este perfil' : ''}"><i class="fa-solid fa-user-xmark text-xs"></i></button>` : ''}
+            </div>
           </div>
 
           <div class="p-4 space-y-3 flex-1">
@@ -549,6 +583,7 @@ const UI = {
                 ${candidates.map((c, i) => `
                   <li class="flex items-center gap-1.5 text-[11px]">
                     <button type="button" onclick="UI.useCandidate('${role.key}', ${i})" class="px-1.5 py-px rounded bg-slate-100 hover:bg-amber-100 text-slate-700 font-bold border border-slate-200" title="Usar este contacto">Usar</button>
+                    <button type="button" onclick="UI.discardCandidate('${role.key}', ${i})" class="w-5 h-5 rounded text-slate-400 hover:text-red-600 hover:bg-red-50" title="Descartar este perfil para esta empresa"><i class="fa-solid fa-xmark text-[10px]"></i></button>
                     <a href="${this.escape(Services.SearchEngine.safeUrl(c.linkedin) || '#')}" target="_blank" rel="noopener" class="truncate text-sky-700 hover:underline" title="${this.escape(c.cargo || '')}">${this.escape(c.nombre)}</a>
                     <span class="text-slate-400 truncate">${this.escape((c.cargo || '').slice(0, 40))}</span>
                   </li>`).join('')}
@@ -786,13 +821,179 @@ const UI = {
   },
 
   handleDeleteCompany(id) {
-    const target = Store.getById(id);
-    if (!target) return;
-    if (confirm(`¿Eliminar la empresa "${target.empresa}" y su ficha de encargados?`)) {
-      Store.deleteCompany(id);
-      this.renderAll();
-      this.toast('Empresa eliminada.', 'info');
+    this.openDeleteModal([id]);
+  },
+
+  // -------- Selección múltiple --------
+  renderSelectionState() {
+    const n = Store.selectedIds.size;
+    document.getElementById('bulkBar').classList.toggle('hidden', n === 0);
+    document.getElementById('bulkCount').textContent = n;
+    document.getElementById('blocklistCount').textContent = Store.blocklist.length;
+  },
+
+  toggleSelect(id, checked) {
+    if (checked) Store.selectedIds.add(id); else Store.selectedIds.delete(id);
+    this.renderAll();
+  },
+
+  toggleSelectPage(checked) {
+    Store.getPaginated().items.forEach(c => {
+      if (checked) Store.selectedIds.add(c.id); else Store.selectedIds.delete(c.id);
+    });
+    this.renderAll();
+  },
+
+  clearSelection() {
+    Store.selectedIds.clear();
+    this.renderAll();
+  },
+
+  // -------- Eliminar con motivo, descarte y deshacer --------
+  openDeleteModal(ids) {
+    const targets = ids.map(id => Store.getById(id)).filter(Boolean);
+    if (!targets.length) return;
+    this._pendingDeleteIds = targets.map(c => c.id);
+    const n = targets.length;
+    document.getElementById('deleteModalTitle').innerHTML =
+      `<i class="fa-solid fa-trash-can text-red-400"></i> Eliminar ${n === 1 ? 'empresa' : `${n} empresas`}`;
+    document.getElementById('deleteModalList').innerHTML = targets.slice(0, 8)
+      .map(c => `<li class="truncate"><i class="fa-solid fa-building text-slate-400 text-xs mr-1.5"></i>${this.escape(c.empresa)}</li>`)
+      .join('') + (n > 8 ? `<li class="text-slate-500 text-xs">… y ${n - 8} más</li>` : '');
+    document.getElementById('deleteReason').value = Config.DISCARD_REASONS[0].key;
+    document.getElementById('deleteConfirmBtn').textContent = n === 1 ? 'Eliminar' : `Eliminar ${n}`;
+    this.onDeleteReasonChange();
+    document.getElementById('deleteModal').classList.remove('hidden');
+  },
+
+  onDeleteReasonChange() {
+    const reason = Config.DISCARD_REASONS.find(r => r.key === document.getElementById('deleteReason').value);
+    const box = document.getElementById('deleteBlock');
+    // Un duplicado no se bloquea: bloquearía también a la empresa que se conserva.
+    box.checked = !!reason?.block;
+    box.disabled = !reason?.block;
+  },
+
+  confirmDelete() {
+    const ids = this._pendingDeleteIds || [];
+    const reason = Config.DISCARD_REASONS.find(r => r.key === document.getElementById('deleteReason').value);
+    const bloquear = document.getElementById('deleteBlock').checked;
+    const receipt = Store.removeCompanies(ids, { motivo: reason?.label || '', bloquear });
+    this.closeModal('deleteModal');
+    if (!receipt) return;
+    if (!Store.activeCompanyId) this.closeModal('detailModal');
+    this.renderAll();
+    const n = receipt.removed.length;
+    const label = n === 1 ? `"${receipt.removed[0].company.empresa}" eliminada` : `${n} empresas eliminadas`;
+    this.toast(`${label}${bloquear ? ' y descartada(s) de futuras búsquedas' : ''}.`, 'info', {
+      action: {
+        label: 'Deshacer',
+        onClick: () => {
+          Store.restoreRemoval(receipt);
+          this.renderAll();
+          this.toast(n === 1 ? 'Empresa restaurada.' : `${n} empresas restauradas.`, 'success');
+        }
+      }
+    });
+  },
+
+  // -------- Contactos equivocados dentro de la ficha --------
+  /** Vacía un rol. Si venía de LinkedIn, ese perfil no se vuelve a sugerir para esta empresa. */
+  clearRoleContact(roleKey) {
+    const company = Store.getById(Store.activeCompanyId);
+    if (!company) return;
+    const prev = { ...ContactFinder.emptyContact(), ...(company.encargados?.[roleKey] || {}) };
+    const block = prev.linkedin ? Store.blockProfile(company, { linkedin: prev.linkedin, nombre: prev.nombre, roleKey }) : null;
+    Store.updateCompany(company.id, {
+      encargados: { ...company.encargados, [roleKey]: { ...ContactFinder.emptyContact(), candidatos: prev.candidatos } }
+    });
+    this.renderDetailModal(Store.getById(company.id));
+    this.renderAll();
+    const role = Config.ROLE_DEFINITIONS.find(r => r.key === roleKey);
+    this.toast(`${role?.shortLabel || 'Contacto'} limpiado${block ? '; ese perfil no se volverá a sugerir' : ''}.`, 'info', {
+      action: {
+        label: 'Deshacer',
+        onClick: () => {
+          if (block) Store.unblock(block.id);
+          const current = Store.getById(company.id);
+          if (!current) return;
+          Store.updateCompany(company.id, { encargados: { ...current.encargados, [roleKey]: prev } });
+          if (Store.activeCompanyId === company.id) this.renderDetailModal(Store.getById(company.id));
+          this.renderAll();
+        }
+      }
+    });
+  },
+
+  /** Quita un candidato alternativo y lo descarta para esta empresa. */
+  discardCandidate(roleKey, idx) {
+    const company = Store.getById(Store.activeCompanyId);
+    const contact = company?.encargados?.[roleKey];
+    const cand = contact?.candidatos?.[idx];
+    if (!cand) return;
+    const block = Store.blockProfile(company, { linkedin: cand.linkedin, nombre: cand.nombre, roleKey });
+    const candidatos = contact.candidatos.filter((_, i) => i !== idx);
+    Store.updateCompany(company.id, { encargados: { ...company.encargados, [roleKey]: { ...contact, candidatos } } });
+    this.renderDetailModal(Store.getById(company.id));
+    this.toast(`${cand.nombre} descartado para ${company.empresa}.`, 'info', {
+      action: {
+        label: 'Deshacer',
+        onClick: () => {
+          if (block) Store.unblock(block.id);
+          const current = Store.getById(company.id);
+          if (!current) return;
+          const c = current.encargados[roleKey];
+          const restored = [...c.candidatos];
+          restored.splice(idx, 0, cand);
+          Store.updateCompany(company.id, { encargados: { ...current.encargados, [roleKey]: { ...c, candidatos: restored } } });
+          if (Store.activeCompanyId === company.id) this.renderDetailModal(Store.getById(company.id));
+        }
+      }
+    });
+  },
+
+  // -------- Lista de descartados --------
+  openBlocklistModal() {
+    this.renderBlocklist();
+    document.getElementById('blocklistModal').classList.remove('hidden');
+  },
+
+  renderBlocklist() {
+    const body = document.getElementById('blocklistBody');
+    const list = [...Store.blocklist].reverse();
+    if (!list.length) {
+      body.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">No hay nada descartado.</p>`;
+      return;
     }
+    const roleLabel = key => Config.ROLE_DEFINITIONS.find(r => r.key === key)?.shortLabel || '';
+    body.innerHTML = `<ul class="divide-y divide-slate-100">${list.map(b => `
+      <li class="py-2.5 flex items-start gap-3">
+        <span class="shrink-0 mt-0.5 px-1.5 py-px rounded text-[10px] font-bold uppercase ${b.tipo === 'perfil' ? 'bg-sky-100 text-sky-800' : 'bg-slate-200 text-slate-700'}">${b.tipo === 'perfil' ? 'Contacto' : 'Empresa'}</span>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-slate-800 truncate">
+            ${b.tipo === 'perfil'
+              ? `${this.escape(b.nombre || b.linkedin)} <span class="font-normal text-slate-500">· ${this.escape(roleLabel(b.rol))} en ${this.escape(b.empresa)}</span>`
+              : this.escape(b.empresa)}
+          </p>
+          <p class="text-[11px] text-slate-500 truncate">${this.escape(b.motivo || 'Sin motivo')} · ${this.escape(b.fecha || '')}${b.dominio ? ` · ${this.escape(b.dominio)}` : ''}</p>
+        </div>
+        <button onclick="UI.handleUnblock('${b.id}')" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold text-sky-700 hover:bg-sky-50 border border-sky-200 cursor-pointer">Restaurar</button>
+      </li>`).join('')}</ul>`;
+  },
+
+  handleUnblock(blockId) {
+    Store.unblock(blockId);
+    this.renderBlocklist();
+    this.renderSelectionState();
+    this.toast('Restaurado: puede volver a aparecer en las búsquedas.', 'success');
+  },
+
+  handleClearBlocklist() {
+    if (!Store.blocklist.length) return;
+    if (!confirm(`¿Vaciar la lista de descartados (${Store.blocklist.length})? Todo podrá volver a aparecer en las búsquedas.`)) return;
+    Store.clearBlocklist();
+    this.renderBlocklist();
+    this.renderSelectionState();
   },
 
   openFieldsModal() {
