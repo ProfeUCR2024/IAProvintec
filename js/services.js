@@ -765,7 +765,12 @@ Regla estricta: copia el nombre como aparece; si un dato no aparece en el result
           row[`${L} - LinkedIn`] = e.linkedin || Services.AIService.buildLinkedInRoleUrl(c.empresa, role);
           row[`${L} - Perfil`] = e.perfil || '';
           row[`${L} - Confianza`] = e.origen === 'manual' ? 'manual' : (e.confianza || '');
+          row[`${L} - No contactar`] = e.noContactar ? 'Sí' : '';
         });
+
+        const last = Messaging.activitiesFor(c)[0];
+        row['Último contacto'] = last ? `${Messaging.formatDate(last.fecha)} · ${Messaging.channel(last.canal).label} · ${last.contacto || ''}`.trim() : '';
+        row['Contactos registrados'] = (c.actividades || []).length;
 
         return row;
       });
@@ -844,7 +849,8 @@ Regla estricta: copia el nombre como aparece; si un dato no aparece en el result
                   linkedin: /linkedin\.com\/in\//i.test(get('LinkedIn')) ? Services.SearchEngine.safeUrl(get('LinkedIn')) : '',
                   perfil: Services.SearchEngine.safeUrl(get('Perfil')),
                   confianza: get('Confianza') === 'manual' ? '' : get('Confianza'),
-                  origen: get('Confianza') === 'manual' ? 'manual' : (nombre ? 'auto' : '')
+                  origen: get('Confianza') === 'manual' ? 'manual' : (nombre ? 'auto' : ''),
+                  noContactar: /^s[ií]/i.test(get('No contactar')) ? 'si' : ''
                 }];
               }))
             };

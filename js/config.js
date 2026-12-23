@@ -7,14 +7,166 @@
  * 1. CAPA: CONFIG
  */
 const Config = {
-  APP_VERSION: '0.3.0',
+  APP_VERSION: '0.4.0',
 
   STORAGE_KEYS: {
     COMPANIES: 'provintec_v3_companies',
     SCHEMA: 'provintec_v3_schema',
     AI_SETTINGS: 'provintec_v3_ai_settings',
-    BLOCKLIST: 'provintec_v3_blocklist'
+    BLOCKLIST: 'provintec_v3_blocklist',
+    TEMPLATES: 'provintec_v3_templates',
+    USER_PROFILE: 'provintec_v3_user_profile'
   },
+
+  // ==================== MENSAJERÍA ====================
+
+  /** Canales en orden de prioridad. maxLength: límite práctico del canal (null = sin límite). */
+  CHANNELS: [
+    { key: 'correo', label: 'Correo', icon: 'fa-solid fa-envelope', hasSubject: true, maxLength: null },
+    { key: 'linkedin', label: 'LinkedIn', icon: 'fa-brands fa-linkedin', hasSubject: false, maxLength: 300, lengthNote: 'La nota de invitación de LinkedIn admite unos 300 caracteres.' },
+    { key: 'whatsapp', label: 'WhatsApp', icon: 'fa-brands fa-whatsapp', hasSubject: false, maxLength: 1000, lengthNote: 'En WhatsApp conviene un mensaje corto.' }
+  ],
+
+  /** Días en que se advierte antes de volver a escribirle al mismo contacto. */
+  RECONTACT_DAYS: 7,
+
+  /** Variables disponibles en las plantillas (se muestran como ayuda en el editor). */
+  TEMPLATE_VARIABLES: [
+    { key: 'saludo', label: 'Saludo formal ("Estimado(a) Juan Pérez:" o "Estimados señores de…")' },
+    { key: 'nombre', label: 'Nombre completo del contacto' },
+    { key: 'primerNombre', label: 'Primer nombre del contacto' },
+    { key: 'cargo', label: 'Cargo del contacto' },
+    { key: 'empresa', label: 'Nombre de la empresa' },
+    { key: 'canton', label: 'Cantón de la empresa' },
+    { key: 'provincia', label: 'Provincia de la empresa' },
+    { key: 'producto', label: 'Producto o servicio de interés' },
+    { key: 'asesor', label: 'Tu nombre' },
+    { key: 'asesorCargo', label: 'Tu cargo' },
+    { key: 'asesorTelefono', label: 'Tu teléfono' },
+    { key: 'asesorCorreo', label: 'Tu correo' },
+    { key: 'firma', label: 'Firma completa (nombre, cargo, Provintec, teléfono y correo)' }
+  ],
+
+  /**
+   * Plantillas iniciales. roles: [] = aplica a todos los roles.
+   * El usuario puede editarlas, duplicarlas o restaurarlas desde "Plantillas".
+   */
+  DEFAULT_TEMPLATES: [
+    {
+      id: 'tpl-correo-gerencia', nombre: 'Presentación a Gerencia General', canal: 'correo', roles: ['gerencia'],
+      asunto: 'Continuidad operativa en sus equipos de izaje · {empresa}',
+      cuerpo: `{saludo}
+
+Mi nombre es {asesor}, asesor técnico comercial de Provintec para la zona de {provincia}. Acompañamos a plantas y centros de distribución con soluciones de izaje y manejo de carga: grúas puente, polipastos, eslingas y accesorios, y elevadores de carga, además de su inspección, certificación, mantenimiento y modernización.
+
+En operaciones como la de {empresa}, una falla en un equipo de izaje se traduce en paros de producción y riesgos para el personal. Me gustaría conversar unos 20 minutos para conocer sus necesidades y ver si podemos aportar.
+
+¿Le parece bien una llamada o una visita la próxima semana?
+
+Saludos cordiales,
+{firma}
+
+Si prefiere no recibir más información, basta con responder a este correo.`
+    },
+    {
+      id: 'tpl-correo-proveeduria', nombre: 'Registro como proveedor (Proveeduría)', canal: 'correo', roles: ['proveeduria'],
+      asunto: 'Registro de Provintec como proveedor de equipos de izaje · {empresa}',
+      cuerpo: `{saludo}
+
+Le saluda {asesor}, asesor técnico comercial de Provintec. Nos especializamos en equipos y servicios de izaje para la industria: grúas puente, polipastos, eslingas y accesorios de izaje, elevadores de carga, y servicios de inspección, certificación y mantenimiento.
+
+Quisiera consultarle cuál es el proceso para registrarnos como proveedor de {empresa}, y si tienen requerimientos actuales o próximos en los que podamos cotizar.
+
+Con gusto le envío nuestra información comercial y los documentos que requieran.
+
+Saludos cordiales,
+{firma}
+
+Si prefiere no recibir más información, basta con responder a este correo.`
+    },
+    {
+      id: 'tpl-correo-mantenimiento', nombre: 'Inspección y mantenimiento (Mantenimiento)', canal: 'correo', roles: ['mantenimiento'],
+      asunto: 'Inspección, certificación y mantenimiento de equipos de izaje · {empresa}',
+      cuerpo: `{saludo}
+
+Soy {asesor}, asesor técnico de Provintec. Trabajamos con departamentos de mantenimiento de plantas en {provincia} en la inspección y certificación de grúas puente, polipastos y elevadores de carga, el mantenimiento preventivo y correctivo, la modernización de equipos y el suministro de eslingas, accesorios y repuestos.
+
+Si en {empresa} tienen equipos que requieren revisión periódica o algún equipo con fallas recurrentes, me gustaría coordinar una visita técnica para conocerlos y proponerles un plan.
+
+¿Qué día de la próxima semana le quedaría bien?
+
+Saludos,
+{firma}
+
+Si prefiere no recibir más información, basta con responder a este correo.`
+    },
+    {
+      id: 'tpl-correo-operaciones', nombre: 'Productividad en manejo de carga (Operaciones)', canal: 'correo', roles: ['operaciones'],
+      asunto: 'Manejo de carga más seguro y eficiente · {empresa}',
+      cuerpo: `{saludo}
+
+Mi nombre es {asesor}, de Provintec. Apoyamos a operaciones de planta, bodegas y centros de distribución a mover carga de forma más segura y con menos tiempos muertos: grúas puente, polipastos, elevadores de carga y accesorios de izaje, con su respectivo mantenimiento y modernización.
+
+Me gustaría conocer cómo manejan hoy la carga en {empresa} y si hay puntos donde un equipo o una mejora podría ahorrarles tiempo o riesgos.
+
+¿Podríamos agendar una conversación breve o una visita?
+
+Saludos,
+{firma}
+
+Si prefiere no recibir más información, basta con responder a este correo.`
+    },
+    {
+      id: 'tpl-correo-seguridad', nombre: 'Seguridad en equipos de izaje (Salud Ocupacional)', canal: 'correo', roles: ['seguridad'],
+      asunto: 'Inspección y certificación de equipos de izaje · {empresa}',
+      cuerpo: `{saludo}
+
+Le saluda {asesor}, asesor técnico de Provintec. Ayudamos a las áreas de salud y seguridad ocupacional a reducir los riesgos asociados al izaje de cargas: inspección y certificación de grúas, polipastos, eslingas y accesorios, reemplazo de elementos dañados y mantenimiento de equipos.
+
+Si en {empresa} están revisando sus programas de inspección o tienen hallazgos pendientes en equipos de izaje, con gusto coordinamos una visita para evaluarlos.
+
+¿Le parece si conversamos esta semana o la próxima?
+
+Saludos,
+{firma}
+
+Si prefiere no recibir más información, basta con responder a este correo.`
+    },
+    {
+      id: 'tpl-correo-general', nombre: 'Presentación general', canal: 'correo', roles: [],
+      asunto: 'Soluciones de izaje y manejo de carga · {empresa}',
+      cuerpo: `{saludo}
+
+Mi nombre es {asesor}, asesor técnico comercial de Provintec. Ofrecemos {producto}
+
+Me gustaría conocer las necesidades de {empresa} y ver si podemos apoyarles. ¿Le parece bien una llamada breve?
+
+Saludos cordiales,
+{firma}
+
+Si prefiere no recibir más información, basta con responder a este correo.`
+    },
+    {
+      id: 'tpl-linkedin-decisor', nombre: 'Invitación LinkedIn · decisores', canal: 'linkedin', roles: ['gerencia', 'proveeduria'],
+      asunto: '',
+      cuerpo: 'Hola {primerNombre}, soy {asesor}, asesor de Provintec en {provincia}. Apoyamos a empresas como {empresa} con equipos de izaje y su inspección, certificación y mantenimiento. Me gustaría conectar.'
+    },
+    {
+      id: 'tpl-linkedin-tecnico', nombre: 'Invitación LinkedIn · áreas técnicas', canal: 'linkedin', roles: ['mantenimiento', 'operaciones', 'seguridad'],
+      asunto: '',
+      cuerpo: 'Hola {primerNombre}, soy {asesor} de Provintec. Trabajo con equipos de mantenimiento, operaciones y seguridad en plantas de {provincia}: grúas, polipastos, eslingas e inspecciones certificadas. Me encantaría conectar.'
+    },
+    {
+      id: 'tpl-whatsapp-llamada', nombre: 'Seguimiento tras llamada', canal: 'whatsapp', roles: [],
+      asunto: '',
+      cuerpo: 'Buen día {primerNombre}, le saluda {asesor} de Provintec. Gracias por su tiempo en la llamada. Le dejo mis datos para coordinar la visita a {empresa}: {asesorTelefono} · {asesorCorreo}. Quedo atento.'
+    },
+    {
+      id: 'tpl-whatsapp-visita', nombre: 'Seguimiento tras visita', canal: 'whatsapp', roles: [],
+      asunto: '',
+      cuerpo: 'Hola {primerNombre}, gracias por recibirme hoy en {empresa}. En los próximos días le envío la propuesta de lo que conversamos. Cualquier consulta, a la orden. {asesor} · Provintec'
+    }
+  ],
 
   /** Motivos para eliminar una empresa. block=false: no se agrega a la lista de descartados. */
   DISCARD_REASONS: [

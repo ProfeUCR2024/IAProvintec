@@ -15,11 +15,11 @@
 'use strict';
 
 const ContactFinder = {
-  ROLE_FIELDS: ['nombre', 'cargo', 'telefono', 'correo', 'linkedin', 'perfil', 'confianza', 'origen'],
+  ROLE_FIELDS: ['nombre', 'cargo', 'telefono', 'correo', 'linkedin', 'perfil', 'confianza', 'origen', 'noContactar'],
   MIN_SCORE: 9,
 
   emptyContact() {
-    return { nombre: '', cargo: '', telefono: '', correo: '', linkedin: '', perfil: '', confianza: '', origen: '', candidatos: [] };
+    return { nombre: '', cargo: '', telefono: '', correo: '', linkedin: '', perfil: '', confianza: '', origen: '', noContactar: '', candidatos: [] };
   },
 
   /** Cadena OR para búsquedas manuales en Google/LinkedIn. */
@@ -448,6 +448,8 @@ REGLAS: copia el nombre y el cargo tal como aparecen; no inventes ni completes d
       } else {
         merged[role.key] = next;
       }
+      // La marca "No contactar" la pone el asesor y sobrevive a nuevas búsquedas.
+      merged[role.key].noContactar = company.encargados?.[role.key]?.noContactar || '';
     }
 
     const pick = (...vals) => vals.find(v => v && String(v).trim()) || '';

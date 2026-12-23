@@ -500,6 +500,8 @@ const UI = {
       webLink.classList.add('hidden');
     }
 
+    this.renderActivity(company);
+
     document.getElementById('detailContactsUpdated').textContent = company.contactsFetchedAt
       ? `Última búsqueda real: ${company.contactsFetchedAt}`
       : 'Sin consulta aún';
@@ -591,7 +593,15 @@ const UI = {
             </div>` : ''}
           </div>
 
-          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center gap-2">
+          <div class="px-4 pt-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button type="button" onclick="UI.openComposer('${role.key}')" ${person.noContactar ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-xs font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-paper-plane"></i> Redactar mensaje
+            </button>
+            <label class="inline-flex items-center gap-1 text-[11px] font-semibold ${person.noContactar ? 'text-red-700' : 'text-slate-500'} cursor-pointer" title="El contacto pidió no recibir mensajes">
+              <input type="checkbox" ${person.noContactar ? 'checked' : ''} onchange="UI.toggleNoContact('${role.key}', this.checked)" class="accent-red-600" /> No contactar
+            </label>
+          </div>
+          <div class="px-4 py-2.5 bg-slate-50 flex items-center gap-2">
             <a href="${gUrl}" target="_blank" rel="noopener" class="flex-1 text-center py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition">
               <i class="fa-brands fa-google text-red-500 mr-1"></i>Google
             </a>

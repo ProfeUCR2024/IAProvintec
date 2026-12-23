@@ -35,6 +35,10 @@ const Store = {
   activeCompanyId: null,
   /** Lista de descartados: empresas y perfiles que no deben volver a aparecer en búsquedas. */
   blocklist: [],
+  /** Plantillas de mensajes (editables). */
+  templates: [],
+  /** Datos del asesor para firmar los mensajes. */
+  userProfile: { nombre: '', cargo: 'Asesor Técnico Comercial', telefono: '', correo: '' },
   /** Selección múltiple de la tabla (estado de UI, no se persiste). */
   selectedIds: new Set(),
 
@@ -50,6 +54,11 @@ const Store = {
     this.companies = this.companies.map(c => this._normalizeCompany(c));
     const savedBlocklist = this._loadJSON(Config.STORAGE_KEYS.BLOCKLIST, []);
     this.blocklist = Array.isArray(savedBlocklist) ? savedBlocklist : [];
+    const savedTemplates = this._loadJSON(Config.STORAGE_KEYS.TEMPLATES, null);
+    this.templates = Array.isArray(savedTemplates) && savedTemplates.length
+      ? savedTemplates
+      : structuredClone(Config.DEFAULT_TEMPLATES);
+    this.userProfile = { ...this.userProfile, ...this._loadJSON(Config.STORAGE_KEYS.USER_PROFILE, {}) };
     this.saveAll();
   },
   _normalizeCompany(c) {
@@ -58,6 +67,7 @@ const Store = {
       estado: c.estado || 'Nuevo',
       direccion: c.direccion || '',
       fuentes: Array.isArray(c.fuentes) ? c.fuentes : [],
+      actividades: Array.isArray(c.actividades) ? c.actividades : [],
       encargados: Object.fromEntries(Config.ROLE_DEFINITIONS.map(role => {
         const e = c.encargados?.[role.key] || {};
         return [role.key, {
@@ -85,6 +95,8 @@ const Store = {
       localStorage.setItem(Config.STORAGE_KEYS.SCHEMA, JSON.stringify(this.schema));
       localStorage.setItem(Config.STORAGE_KEYS.AI_SETTINGS, JSON.stringify(this.aiSettings));
       localStorage.setItem(Config.STORAGE_KEYS.BLOCKLIST, JSON.stringify(this.blocklist));
+      localStorage.setItem(Config.STORAGE_KEYS.TEMPLATES, JSON.stringify(this.templates));
+      localStorage.setItem(Config.STORAGE_KEYS.USER_PROFILE, JSON.stringify(this.userProfile));
     } catch (err) {
       console.error('Error persistiendo en localStorage:', err);
     }
@@ -234,6 +246,70 @@ const Store = {
   unblock(blockId) {
     this.blocklist = this.blocklist.filter(b => b.id !== blockId);
     this.saveAll();
+  },
+
+  // ---------------- Plantillas ----------------
+
+  saveTemplate(tpl) {
+    const clean = {
+      id: tpl.id || this._newId('tpl'),
+      nombre: String(tpl.nombre || '').trim() || 'Plantilla sin nombre',
+      canal: tpl.canal,
+      roles: Array.isArray(tpl.roles) ? tpl.roles : [],
+      asunto: String(tpl.asunto || ''),
+      cuerpo: String(tpl.cuerpo || '')
+    };
+    const idx = this.templates.findIndex(t => t.id === clean.id);
+    if (idx === -1) this.templates.push(clean); else this.templates[idx] = clean;
+    this.saveAll();
+    return clean;
+  },
+
+  deleteTemplate(id) {
+    this.templates = this.templates.filter(t => t.id !== id);
+    this.saveAll();
+  },
+
+  restoreDefaultTemplates() {
+    this.templates = structuredClone(Config.DEFAULT_TEMPLATES);
+    this.saveAll();
+  },
+
+  saveUserProfile(profile) {
+    this.userProfile = { ...this.userProfile, ...profile };
+    this.saveAll();
+  },
+
+  // ---------------- Actividades (registro de mensajes) ----------------
+
+  addActivity(companyId, activity) {
+    const company = this.getById(companyId);
+    if (!company) return null;
+    const entry = { id: this._newId('a'), fecha: new Date().toISOString(), ...activity };
+    const prevEstado = company.estado || 'Nuevo';
+    const patch = { actividades: [...company.actividades, entry] };
+    // El primer mensaje mueve el prospecto de "Nuevo" a "Contactado".
+    if (prevEstado === 'Nuevo') patch.estado = 'Contactado';
+    this.updateCompany(companyId, patch);
+    return { entry, prevEstado };
+  },
+
+  removeActivity(companyId, activityId) {
+    const company = this.getById(companyId);
+    if (!company) return null;
+    const idx = company.actividades.findIndex(a => a.id === activityId);
+    if (idx === -1) return null;
+    const removed = company.actividades[idx];
+    this.updateCompany(companyId, { actividades: company.actividades.filter(a => a.id !== activityId) });
+    return { removed, idx };
+  },
+
+  restoreActivity(companyId, receipt, prevEstado) {
+    const company = this.getById(companyId);
+    if (!company || !receipt) return;
+    const list = [...company.actividades];
+    list.splice(Math.min(receipt.idx, list.length), 0, receipt.removed);
+    this.updateCompany(companyId, { actividades: list, ...(prevEstado ? { estado: prevEstado } : {}) });
   },
 
   clearBlocklist() {

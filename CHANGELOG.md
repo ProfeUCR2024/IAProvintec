@@ -2,6 +2,26 @@
 
 Formato: [versión] — fecha. Versionado semántico (MAYOR.MENOR.PARCHE).
 
+## [0.4.0] — 2026-12-23
+Fase 2 de 3: plantillas, vista previa y registro de envíos.
+
+### Agregado
+- **Plantillas y Firma** (botón en la cabecera): tus datos de asesor para la firma y editor de
+  plantillas por canal (correo, LinkedIn, WhatsApp) y por rol, con variables como `{saludo}`,
+  `{primerNombre}`, `{empresa}`, `{cargo}` y `{firma}`. Crear, duplicar, eliminar (con deshacer)
+  y restaurar las originales.
+- 10 plantillas iniciales: correo por cada rol más una general, invitación de LinkedIn para
+  decisores y para áreas técnicas, y seguimientos por WhatsApp tras llamada y tras visita.
+- **Redactar mensaje** en cada tarjeta de contacto: elige el canal según la prioridad
+  correo → LinkedIn → WhatsApp (primero los canales directos a la persona; el correo general
+  de la empresa queda de último), carga la plantilla del rol y permite editar antes de copiar.
+- Avisos en la vista previa: datos faltantes, correo general en lugar del personal, teléfono fijo
+  para WhatsApp, límite de ~300 caracteres de LinkedIn y contacto reciente (últimos 7 días).
+- **Registrar como enviado**: guarda fecha, canal, contacto, destino y texto en el historial de la
+  ficha; el primer registro cambia el estado de "Nuevo" a "Contactado". Con deshacer.
+- Marca **No contactar** por contacto: bloquea redactar y registrar, y se conserva en búsquedas nuevas.
+- Excel: columnas "No contactar" por rol, "Último contacto" y "Contactos registrados".
+
 ## [0.3.0] — 2026-12-23
 Fase 1 de 3: eliminar resultados erróneos.
 

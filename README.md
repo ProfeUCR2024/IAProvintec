@@ -13,6 +13,8 @@ js/filters.js           Filtros de calidad: ofertas laborales, noticias, coincid
 js/store.js             Capa 2 – Store: estado y persistencia (localStorage)
 js/services.js          Capa 3 – Services: búsqueda de empresas, motores, extractor IA, Excel
 js/contact-finder.js    Búsqueda y validación de contactos (decisores y encargados)
+js/messaging.js         Plantillas, destinos por canal y registro de envíos
+js/ui-messaging.js      Ventana de redactar, historial y editor de plantillas
 js/ui.js                Capa 4 – UI: render, eventos, modales
 js/main.js              Arranque
 ```
