@@ -75,11 +75,13 @@ const Messaging = {
     const me = Store.userProfile;
     const nombre = String(contact?.nombre || '').trim();
     const producto = String(company?.productoInteres || Config.PRODUCTS_SERVICES_LABEL).trim();
+    const co = Config.COMPANY_INFO;
     const firma = [
       me.nombre,
       me.cargo,
-      'Provintec Costa Rica',
-      [me.telefono, me.correo].filter(Boolean).join(' · ')
+      co.nombre,
+      [me.whatsapp && `WhatsApp: ${me.whatsapp}`, me.correo].filter(Boolean).join(' · '),
+      [co.web, co.linkedin && `LinkedIn: ${co.linkedin}`].filter(Boolean).join(' · ')
     ].filter(Boolean).join('\n');
     return {
       saludo: nombre ? `Estimado(a) ${nombre}:` : `Estimados señores de ${company?.empresa || 'su empresa'}:`,
@@ -92,8 +94,12 @@ const Messaging = {
       producto: producto.charAt(0).toLowerCase() + producto.slice(1),
       asesor: me.nombre || '',
       asesorCargo: me.cargo || '',
-      asesorTelefono: me.telefono || '',
+      asesorWhatsApp: me.whatsapp || '',
+      asesorTelefono: me.whatsapp || '', // alias para plantillas creadas en v0.4.0
       asesorCorreo: me.correo || '',
+      asesorLinkedin: me.linkedin || '',
+      linkedinProvintec: co.linkedin || '',
+      webProvintec: co.web || '',
       firma
     };
   },

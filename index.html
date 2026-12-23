@@ -2,324 +2,332 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Provintec Prospect Finder | Prospección B2B en 2 Pasos - Costa Rica</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#E3221D" />
+  <title>Provintec Prospect Finder · Prospección B2B Costa Rica</title>
+  <link rel="icon" type="image/png" href="assets/img/provintec-icon.png" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter -->
+  <!-- Tipografías corporativas (provinteccr.com): Exo 2 para títulos y Arimo para texto -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&family=Exo+2:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Íconos (copia local: funciona sin internet) -->
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css" />
 
   <!-- SheetJS (XLSX) para importación y exportación real de Excel -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
-  <!-- Configuración de Tailwind -->
-  <script src="js/tailwind.config.js"></script>
-
-  <!-- Estilos propios -->
+  <!-- Estilos: Tailwind compilado (node scripts/build-css.mjs) + estilos propios -->
+  <link rel="stylesheet" href="css/tailwind.css" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ==================== HEADER CORPORATIVO ==================== -->
-  <header class="bg-provintec-dark text-white border-b-4 border-provintec-amber sticky top-0 z-30 shadow-lg">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Identidad Provintec -->
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-provintec-amber text-provintec-dark flex items-center justify-center shadow-md shrink-0">
-            <i class="fa-solid fa-industry text-xl"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">
-                PROVINTEC <span class="text-provintec-amber">Prospect Finder</span>
-              </h1>
-              <span class="text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-amber-400 border border-amber-500/40 px-2 py-0.5 rounded-full">
-                Flujo 2 Pasos · Costa Rica
-              </span>
-            </div>
-            <p class="text-xs text-slate-300 mt-0.5">
-              1) Descubre empresas reales (Maps + Web) &nbsp;→&nbsp; 2) Encuentra decisores (Gerencia General, Proveeduría) y encargados de Mantenimiento, Operaciones y Seguridad Ocupacional
-            </p>
-          </div>
+  <!-- ==================== CABECERA CORPORATIVA ==================== -->
+  <header class="sticky top-0 z-30 bg-white shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+        <img src="assets/img/provintec-logo.png" alt="Provintec · Soluciones de ingeniería y seguridad" class="h-9 sm:h-12 w-auto shrink-0" />
+        <span class="hidden sm:block h-10 w-px bg-slate-200"></span>
+        <div class="hidden sm:block leading-tight">
+          <p class="font-display font-extrabold uppercase tracking-wide text-steel text-lg">Prospect Finder</p>
+          <p class="text-[11px] uppercase tracking-wider text-steel-light">Prospección B2B · Costa Rica</p>
         </div>
+      </div>
+      <div class="flex items-center gap-1 text-[11px] text-steel-light uppercase tracking-wider">
+        <span id="activeEngineBadge" class="hidden md:inline-flex items-center px-2 py-1 border border-slate-200 bg-mist text-steel font-bold">Motor: Web (Tavily)</span>
+      </div>
+    </div>
 
-        <!-- Acciones Globales -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="UI.openAIModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer">
-            <i id="aiStatusDot" class="fa-solid fa-circle text-[8px] text-amber-400"></i>
-            Motores de Búsqueda e IA
+    <!-- Franja roja de navegación -->
+    <nav class="relative bg-brand" aria-label="Menú principal">
+      <div class="max-w-[1600px] mx-auto px-2 sm:px-4 lg:px-6 min-h-[52px] flex items-center justify-between gap-2">
+        <button id="menuToggle" type="button" onclick="UI.toggleMenu()" aria-expanded="false" aria-controls="mainMenu" class="lg:hidden inline-flex items-center gap-2 px-3 py-2 text-white text-[13px] font-semibold uppercase tracking-wide hover:bg-white/10">
+          <i class="fa-solid fa-bars text-lg"></i> Menú
+        </button>
+        <div id="mainMenu" class="hidden lg:flex absolute lg:static left-0 right-0 top-full z-40 flex-col lg:flex-row lg:items-center bg-brand lg:bg-transparent border-t border-white/20 lg:border-0 shadow-xl lg:shadow-none">
+          <button type="button" onclick="UI.closeMenu(); UI.openAIModal()" class="nav-link">
+            <i id="aiStatusDot" class="fa-solid fa-circle text-[8px] text-amber-300"></i> Motores e IA
           </button>
-          <button onclick="UI.openTemplatesModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer">
-            <i class="fa-solid fa-envelope-open-text text-provintec-amber"></i>
-            Plantillas y Firma
+          <button type="button" onclick="UI.closeMenu(); UI.openAdvisorModal()" class="nav-link">
+            <i id="advisorStatusDot" class="fa-solid fa-circle text-[8px] text-amber-300"></i> Info asesor
           </button>
-          <button onclick="UI.openFieldsModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer">
-            <i class="fa-solid fa-sliders text-provintec-amber"></i>
-            Configurar Campos
+          <button type="button" onclick="UI.closeMenu(); UI.openTemplatesModal()" class="nav-link">
+            <i class="fa-solid fa-envelope-open-text"></i> Plantillas
           </button>
-          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer">
-            <i class="fa-solid fa-file-import text-sky-400"></i>
-            Importar
-            <input type="file" id="importInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="Services.ExportService.importFile(event)" />
+          <button type="button" onclick="UI.closeMenu(); UI.openFieldsModal()" class="nav-link">
+            <i class="fa-solid fa-sliders"></i> Campos
+          </button>
+          <label class="nav-link">
+            <i class="fa-solid fa-file-import"></i> Importar
+            <input type="file" id="importInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="UI.closeMenu(); Services.ExportService.importFile(event)" />
           </label>
-          <button onclick="Services.ExportService.exportExcel()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-            <i class="fa-solid fa-file-excel"></i>
-            Exportar Excel
+          <button type="button" onclick="UI.closeMenu(); Services.ExportService.exportCSV()" class="nav-link lg:hidden">
+            <i class="fa-solid fa-file-csv"></i> Exportar CSV
           </button>
-          <button onclick="Services.ExportService.exportCSV()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition cursor-pointer">
-            <i class="fa-solid fa-file-csv"></i>
-            CSV
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="Services.ExportService.exportCSV()" class="hidden lg:inline-flex btn btn-sm text-white/90 hover:bg-white/10">CSV</button>
+          <button type="button" onclick="Services.ExportService.exportExcel()" class="btn btn-light">
+            <i class="fa-solid fa-file-excel"></i> Exportar Excel
           </button>
         </div>
       </div>
-    </div>
+    </nav>
   </header>
 
   <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
 
-    <!-- KPIs Rápidos -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Empresas</p>
-          <p id="kpiTotal" class="text-2xl sm:text-3xl font-extrabold text-provintec-dark mt-0.5">0</p>
+    <!-- Indicadores -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4" aria-label="Indicadores">
+      <div class="card border-l-4 border-l-brand p-3 sm:p-4 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-steel-light">Total empresas</p>
+          <p id="kpiTotal" class="font-display text-2xl sm:text-3xl font-extrabold text-ink">0</p>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-slate-100 text-provintec-slate flex items-center justify-center">
-          <i class="fa-solid fa-building"></i>
-        </div>
+        <i class="hidden sm:block fa-solid fa-building text-xl text-steel-light"></i>
       </div>
-
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Visibles (Filtro)</p>
-          <p id="kpiFiltered" class="text-2xl sm:text-3xl font-extrabold text-sky-600 mt-0.5">0</p>
+      <div class="card border-l-4 border-l-steel p-3 sm:p-4 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-steel-light">Visibles (filtro)</p>
+          <p id="kpiFiltered" class="font-display text-2xl sm:text-3xl font-extrabold text-ink">0</p>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
-          <i class="fa-solid fa-filter"></i>
-        </div>
+        <i class="hidden sm:block fa-solid fa-filter text-xl text-steel-light"></i>
       </div>
-
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">CEDIS / Logística</p>
-          <p id="kpiCedis" class="text-2xl sm:text-3xl font-extrabold text-provintec-amber mt-0.5">0</p>
+      <div class="card border-l-4 border-l-steel p-3 sm:p-4 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-steel-light">CEDIS / Logística</p>
+          <p id="kpiCedis" class="font-display text-2xl sm:text-3xl font-extrabold text-ink">0</p>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-amber-50 text-provintec-amber flex items-center justify-center">
-          <i class="fa-solid fa-warehouse"></i>
-        </div>
+        <i class="hidden sm:block fa-solid fa-warehouse text-xl text-steel-light"></i>
       </div>
-
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Con Encargados</p>
-          <p id="kpiWithContacts" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-0.5">0</p>
+      <div class="card border-l-4 border-l-brand p-3 sm:p-4 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-steel-light">Con contactos</p>
+          <p id="kpiWithContacts" class="font-display text-2xl sm:text-3xl font-extrabold text-brand">0</p>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-          <i class="fa-solid fa-user-tie"></i>
-        </div>
+        <i class="hidden sm:block fa-solid fa-user-tie text-xl text-steel-light"></i>
       </div>
     </section>
 
-    <!-- Panel de Control: Paso 1 (Descubrimiento) y Paso 2 (Lote de Encargados) -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
-      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-        <div>
-          <h2 class="text-sm sm:text-base font-bold text-provintec-dark flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-provintec-amber text-provintec-dark text-xs font-extrabold flex items-center justify-center">1</span>
-            Descubrimiento Real de Empresas en Costa Rica
-            <span id="activeEngineBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Motor: Web (Tavily)</span>
-          </h2>
-          <p class="text-xs text-slate-500 mt-0.5">
-            Prioriza plantas de manufactura, dispositivos médicos, alimentos, agroindustria, logística y bodegas, incluidas empresas en zonas francas especiales.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="discoverKeywordInput" type="text" placeholder="Palabra clave (ej: zona franca, piña)" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm w-56 focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
-          <input id="companySearchInput" type="text" placeholder="Empresa específica (ej: Dos Pinos)" aria-label="Nombre de la empresa que deseas buscar" onkeydown="if(event.key === 'Enter') UI.handleSearchCompany()" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm w-56 focus:outline-none focus:ring-2 focus:ring-sky-500" />
-          <button id="btnSearchCompany" onclick="UI.handleSearchCompany()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
-            <i class="fa-solid fa-building-circle-check"></i>
-            Buscar Empresa
-          </button>
-          <button onclick="UI.openCompanyModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-provintec-slate hover:bg-provintec-dark text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
-            <i class="fa-solid fa-plus"></i>
-            Agregar
-          </button>
-          <button id="btnAISearchCompanies" onclick="UI.handleDiscoverCompanies()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
-            <i class="fa-solid fa-magnifying-glass-location"></i>
-            Buscar Empresas Reales
-          </button>
-          <button id="btnBatchContacts" onclick="UI.handleBatchFindContacts()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer" title="Consulta decisores, proveeduría y encargados, más la web oficial, para todas las empresas visibles en el filtro actual">
-            <i class="fa-solid fa-users-viewfinder"></i>
-            Buscar Contactos (Visibles)
-          </button>
-        </div>
+    <!-- Paso 1: descubrir empresas · Paso 2: contactos en lote -->
+    <section class="card p-4 sm:p-5 space-y-4">
+      <div>
+        <h2 class="section-title"><span class="step-badge">1</span> Encontrar empresas</h2>
+        <p class="text-xs text-steel-light mt-1.5 max-w-3xl">Plantas de manufactura, dispositivos médicos, alimentos, agroindustria, logística, bodegas y zonas francas.</p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
-        <span class="font-bold text-slate-700"><i class="fa-solid fa-book-open text-provintec-amber mr-1"></i>Directorios y guías industriales:</span>
-        <a href="https://procomer.com/zonas-franca/" target="_blank" rel="noopener" class="text-sky-700 hover:underline">Directorio de Zonas Francas · PROCOMER</a>
-        <a href="https://www.azofras.com/empresas-zonas-francas/" target="_blank" rel="noopener" class="text-sky-700 hover:underline">Empresas asociadas · AZOFRAS</a>
-        <a href="https://www.cinde.org/en/sectors/" target="_blank" rel="noopener" class="text-sky-700 hover:underline">Sectores industriales · CINDE</a>
-        <a href="https://procomer.com/regimenes-especiales/" target="_blank" rel="noopener" class="text-sky-700 hover:underline">Guía de regímenes especiales · PROCOMER</a>
-      </div>
-
-      <!-- Barra de progreso para búsqueda por lote -->
-      <div id="batchProgressBar" class="hidden rounded-xl bg-sky-50 border border-sky-200 p-3 space-y-2">
-        <div class="flex items-center justify-between text-xs font-semibold text-sky-900">
-          <span id="batchProgressText"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Procesando empresas...</span>
-          <span id="batchProgressCount">0 / 0</span>
-        </div>
-        <div class="w-full h-2 bg-sky-200 rounded-full overflow-hidden">
-          <div id="batchProgressFill" class="h-full bg-sky-600 transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <!-- Filtros Dinámicos -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div>
-          <label for="filterProvince" class="block text-xs font-semibold text-slate-600 mb-1">Provincia</label>
-          <select id="filterProvince" onchange="UI.onProvinceFilterChange()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber focus:border-provintec-amber"></select>
+          <label for="discoverKeywordInput" class="field-label">Descubrir por zona y subsector</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="discoverKeywordInput" type="text" placeholder="Palabra clave opcional (ej: zona franca, piña)" onkeydown="if(event.key === 'Enter') UI.handleDiscoverCompanies()" class="field flex-1" />
+            <button id="btnAISearchCompanies" type="button" onclick="UI.handleDiscoverCompanies()" class="btn btn-primary">
+              <i class="fa-solid fa-magnifying-glass-location"></i> Buscar empresas reales
+            </button>
+          </div>
         </div>
-
         <div>
-          <label for="filterCanton" class="block text-xs font-semibold text-slate-600 mb-1">Cantón</label>
-          <select id="filterCanton" onchange="UI.onFilterChange()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber focus:border-provintec-amber"></select>
-        </div>
-
-        <div>
-          <label for="filterSubsector" class="block text-xs font-semibold text-slate-600 mb-1">Subsector Industrial</label>
-          <select id="filterSubsector" onchange="UI.onFilterChange()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber focus:border-provintec-amber"></select>
-        </div>
-
-        <div>
-          <label for="filterState" class="block text-xs font-semibold text-slate-600 mb-1">Estado del Lead</label>
-          <select id="filterState" onchange="UI.onFilterChange()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber focus:border-provintec-amber"></select>
-        </div>
-
-        <div>
-          <label for="filterSearch" class="block text-xs font-semibold text-slate-600 mb-1">Búsqueda instantánea en tabla</label>
-          <div class="relative">
-            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="filterSearch" type="text" oninput="UI.onFilterChange()" placeholder="Empresa, cantón, encargado..." class="w-full rounded-lg border border-slate-300 bg-slate-50 pl-8 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber focus:border-provintec-amber" />
+          <label for="companySearchInput" class="field-label">Empresa específica</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="companySearchInput" type="text" placeholder="Nombre (ej: Dos Pinos)" onkeydown="if(event.key === 'Enter') UI.handleSearchCompany()" class="field flex-1" />
+            <button id="btnSearchCompany" type="button" onclick="UI.handleSearchCompany()" class="btn btn-secondary">
+              <i class="fa-solid fa-building-circle-check"></i> Buscar empresa
+            </button>
           </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
-        <span id="resultsSummary" class="font-medium text-slate-700">Mostrando 0 empresas</span>
-        <div class="flex items-center gap-4">
-          <button onclick="UI.openBlocklistModal()" class="text-slate-600 hover:text-provintec-amber font-semibold transition cursor-pointer" title="Empresas y contactos descartados que no vuelven a aparecer en búsquedas">
-            <i class="fa-solid fa-ban mr-1"></i>Descartados (<span id="blocklistCount">0</span>)
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100 pt-4">
+        <div class="hidden md:flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-steel">
+          <span class="font-bold uppercase tracking-wider"><i class="fa-solid fa-book-open text-brand mr-1"></i>Directorios:</span>
+          <a href="https://procomer.com/zonas-franca/" target="_blank" rel="noopener" class="hover:text-brand hover:underline">Zonas Francas · PROCOMER</a>
+          <a href="https://www.azofras.com/empresas-zonas-francas/" target="_blank" rel="noopener" class="hover:text-brand hover:underline">AZOFRAS</a>
+          <a href="https://www.cinde.org/en/sectors/" target="_blank" rel="noopener" class="hover:text-brand hover:underline">CINDE</a>
+          <a href="https://procomer.com/regimenes-especiales/" target="_blank" rel="noopener" class="hover:text-brand hover:underline">Regímenes especiales</a>
+        </div>
+        <details class="md:hidden text-xs text-steel">
+          <summary class="font-bold uppercase tracking-wider py-1"><i class="fa-solid fa-book-open text-brand mr-1"></i>Directorios industriales</summary>
+          <div class="flex flex-col gap-2 pt-2 pl-5">
+            <a href="https://procomer.com/zonas-franca/" target="_blank" rel="noopener" class="underline">Zonas Francas · PROCOMER</a>
+            <a href="https://www.azofras.com/empresas-zonas-francas/" target="_blank" rel="noopener" class="underline">AZOFRAS</a>
+            <a href="https://www.cinde.org/en/sectors/" target="_blank" rel="noopener" class="underline">CINDE</a>
+            <a href="https://procomer.com/regimenes-especiales/" target="_blank" rel="noopener" class="underline">Regímenes especiales · PROCOMER</a>
+          </div>
+        </details>
+        <div class="grid grid-cols-2 sm:flex gap-2">
+          <button type="button" onclick="UI.openCompanyModal()" class="btn btn-outline">
+            <i class="fa-solid fa-plus"></i> Agregar
           </button>
-          <button onclick="UI.resetFilters()" class="text-slate-600 hover:text-provintec-amber font-semibold transition cursor-pointer">
-            <i class="fa-solid fa-rotate-left mr-1"></i>Limpiar filtros
+          <button id="btnBatchContacts" type="button" onclick="UI.handleBatchFindContacts()" class="btn btn-secondary" title="Busca decisores, proveeduría y encargados para todas las empresas visibles en el filtro actual">
+            <i class="fa-solid fa-users-viewfinder"></i> <span class="sm:hidden">Contactos</span><span class="hidden sm:inline">Buscar contactos (visibles)</span>
           </button>
-          <button onclick="UI.restoreInitialData()" class="text-slate-400 hover:text-red-600 font-medium transition cursor-pointer">
-            Restaurar base inicial
-          </button>
+        </div>
+      </div>
+
+      <!-- Progreso de la búsqueda por lote -->
+      <div id="batchProgressBar" class="hidden bg-mist border border-slate-200 p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-steel">
+          <span id="batchProgressText" class="min-w-0 truncate"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Procesando empresas...</span>
+          <span id="batchProgressCount" class="shrink-0">0 / 0</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 overflow-hidden">
+          <div id="batchProgressFill" class="h-full bg-brand transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
     </section>
 
-    <!-- Tabla de Empresas -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <!-- Barra de selección múltiple -->
-      <div id="bulkBar" class="hidden px-4 py-2.5 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
-        <span class="font-bold text-amber-900"><i class="fa-solid fa-square-check mr-1"></i><span id="bulkCount">0</span> seleccionadas</span>
-        <button onclick="UI.openDeleteModal([...Store.selectedIds])" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold transition cursor-pointer">
-          <i class="fa-solid fa-trash-can"></i> Eliminar seleccionadas
-        </button>
-        <button onclick="UI.clearSelection()" class="text-amber-900 hover:underline font-semibold cursor-pointer">Quitar selección</button>
+    <!-- Filtros -->
+    <section class="card p-4 sm:p-5 space-y-3" aria-label="Filtros">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="sm:col-span-2 lg:col-span-1 lg:order-last">
+          <label for="filterSearch" class="field-label">Buscar en la lista</label>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="filterSearch" type="search" oninput="UI.onFilterChange()" placeholder="Empresa, cantón, contacto…" class="field pl-8" />
+          </div>
+        </div>
+        <div class="js-filter hidden sm:block">
+          <label for="filterProvince" class="field-label">Provincia</label>
+          <select id="filterProvince" onchange="UI.onProvinceFilterChange()" class="field"></select>
+        </div>
+        <div class="js-filter hidden sm:block">
+          <label for="filterCanton" class="field-label">Cantón</label>
+          <select id="filterCanton" onchange="UI.onFilterChange()" class="field"></select>
+        </div>
+        <div class="js-filter hidden sm:block">
+          <label for="filterSubsector" class="field-label">Subsector</label>
+          <select id="filterSubsector" onchange="UI.onFilterChange()" class="field"></select>
+        </div>
+        <div class="js-filter hidden sm:block">
+          <label for="filterState" class="field-label">Estado</label>
+          <select id="filterState" onchange="UI.onFilterChange()" class="field"></select>
+        </div>
       </div>
-      <div class="overflow-x-auto custom-scroll">
+
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs">
+        <span id="resultsSummary" class="font-semibold text-steel">Mostrando 0 empresas</span>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <button id="filtersToggle" type="button" onclick="UI.toggleFilters()" class="sm:hidden font-bold uppercase tracking-wide text-steel hover:text-brand py-1">
+            <i class="fa-solid fa-sliders mr-1"></i>Filtros<span id="filtersCount"></span>
+          </button>
+          <button type="button" onclick="UI.openBlocklistModal()" class="font-semibold text-steel hover:text-brand py-1" title="Empresas y contactos descartados que no vuelven a aparecer en búsquedas">
+            <i class="fa-solid fa-ban mr-1"></i>Descartados (<span id="blocklistCount">0</span>)
+          </button>
+          <button type="button" onclick="UI.resetFilters()" class="font-semibold text-steel hover:text-brand py-1">
+            <i class="fa-solid fa-rotate-left mr-1"></i>Limpiar filtros
+          </button>
+          <button type="button" onclick="UI.restoreInitialData()" class="text-steel-light hover:text-brand py-1">Restaurar base inicial</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lista de empresas: tabla en escritorio, tarjetas en celular -->
+    <section class="card overflow-hidden">
+      <!-- Barra de selección múltiple (fija abajo en celular) -->
+      <div id="bulkBar" class="hidden fixed lg:static bottom-0 inset-x-0 z-40 px-4 py-3 bg-ink lg:bg-brand-50 text-white lg:text-ink border-t-4 lg:border-t-0 lg:border-b border-brand lg:border-brand-100 flex flex-wrap items-center gap-3 text-xs sm:text-sm shadow-2xl lg:shadow-none">
+        <span class="font-bold"><i class="fa-solid fa-square-check mr-1 text-brand"></i><span id="bulkCount">0</span> seleccionadas</span>
+        <button type="button" onclick="UI.openDeleteModal([...Store.selectedIds])" class="btn btn-sm btn-primary">
+          <i class="fa-solid fa-trash-can"></i> Eliminar
+        </button>
+        <button type="button" onclick="UI.clearSelection()" class="font-semibold underline ml-auto lg:ml-0">Quitar selección</button>
+      </div>
+
+      <!-- Barra de lista en celular: seleccionar página y ordenar -->
+      <div class="lg:hidden flex items-center justify-between gap-3 px-4 py-2.5 bg-steel text-white text-xs">
+        <label class="inline-flex items-center gap-2 font-semibold uppercase tracking-wide">
+          <input id="mobileSelectPage" type="checkbox" onchange="UI.toggleSelectPage(this.checked)" class="w-4 h-4 accent-brand" /> Página
+        </label>
+        <label class="inline-flex items-center gap-2">
+          <span class="uppercase tracking-wide font-semibold">Ordenar</span>
+          <select id="mobileSort" onchange="UI.onMobileSort(this.value)" class="bg-white text-ink px-2 py-1.5 text-xs max-w-[150px]">
+            <option value="empresa:asc">Empresa A–Z</option>
+            <option value="empresa:desc">Empresa Z–A</option>
+            <option value="canton:asc">Cantón</option>
+            <option value="estado:asc">Estado</option>
+            <option value="_rolesCount:desc">Más contactos</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="cardList" class="lg:hidden divide-y divide-slate-200 md:grid md:grid-cols-2 md:divide-y-0 md:gap-px md:bg-slate-200"></div>
+
+      <div class="hidden lg:block overflow-x-auto custom-scroll">
         <table class="w-full text-left border-collapse">
-          <thead id="tableHead" class="bg-provintec-dark text-slate-100 text-[11px] uppercase tracking-wider"></thead>
+          <thead id="tableHead" class="bg-steel text-white text-[11px] uppercase tracking-wider"></thead>
           <tbody id="tableBody" class="divide-y divide-slate-200 text-sm"></tbody>
         </table>
       </div>
 
-      <!-- Estado Vacío -->
+      <!-- Estado vacío -->
       <div id="emptyState" class="hidden py-14 px-4 text-center">
-        <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+        <div class="w-14 h-14 mx-auto bg-mist text-steel-light flex items-center justify-center mb-3">
           <i class="fa-solid fa-folder-open text-2xl"></i>
         </div>
-        <h3 class="text-base font-bold text-slate-700">No hay empresas para los filtros seleccionados</h3>
-        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-          Haz clic en <strong>"Buscar Empresas Reales"</strong> para descubrir industrias y CEDIS reales en esta zona, o limpia los filtros.
+        <h3 class="font-display font-bold uppercase text-steel">No hay empresas para estos filtros</h3>
+        <p class="text-xs text-steel-light mt-1 max-w-md mx-auto">
+          Usa <strong>"Buscar empresas reales"</strong> para descubrir industrias y CEDIS en esta zona, o limpia los filtros.
         </p>
       </div>
 
       <!-- Paginación -->
-      <div id="paginationBar" class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-600">
-        <div class="flex items-center gap-2">
-          <span>Filas por página:</span>
-          <select id="pageSizeSelect" onchange="UI.onPageSizeChange()" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium">
+      <div id="paginationBar" class="flex items-center justify-between gap-3 px-3 sm:px-4 py-3 bg-mist border-t border-slate-200 text-xs text-steel">
+        <label class="hidden sm:flex items-center gap-2">
+          <span>Filas por página</span>
+          <select id="pageSizeSelect" onchange="UI.onPageSizeChange()" class="border border-slate-300 bg-white px-2 py-1 text-xs font-medium">
             <option value="10" selected>10</option>
             <option value="25">25</option>
             <option value="50">50</option>
             <option value="100">100</option>
           </select>
-        </div>
-        <div id="pageInfo" class="font-medium text-slate-700">Página 1 de 1</div>
-        <div class="flex items-center gap-1.5">
-          <button id="btnPrevPage" onclick="UI.changePage(-1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed font-semibold cursor-pointer">
-            <i class="fa-solid fa-chevron-left mr-1"></i>Anterior
-          </button>
-          <button id="btnNextPage" onclick="UI.changePage(1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed font-semibold cursor-pointer">
-            Siguiente<i class="fa-solid fa-chevron-right ml-1"></i>
-          </button>
-        </div>
+        </label>
+        <button id="btnPrevPage" type="button" onclick="UI.changePage(-1)" class="btn btn-sm btn-outline sm:order-none" aria-label="Página anterior">
+          <i class="fa-solid fa-chevron-left"></i><span class="hidden sm:inline">Anterior</span>
+        </button>
+        <div id="pageInfo" class="font-semibold text-steel">Página 1 de 1</div>
+        <button id="btnNextPage" type="button" onclick="UI.changePage(1)" class="btn btn-sm btn-outline" aria-label="Página siguiente">
+          <span class="hidden sm:inline">Siguiente</span><i class="fa-solid fa-chevron-right"></i>
+        </button>
       </div>
     </section>
   </main>
 
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="bg-provintec-dark text-slate-400 text-xs py-4 border-t border-slate-800 mt-4">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <p>© 2026 <strong class="text-white">Provintec Costa Rica</strong> (<code>provinteccr.com</code>) · Sistemas de Izaje, Carga y Salud Ocupacional.</p>
-      <p class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-        Persistencia local en este equipo (<code class="text-slate-300">localStorage</code>) · v<span id="appVersion"></span>
-      </p>
+  <!-- ==================== PIE ==================== -->
+  <footer class="bg-ink text-slate-400 text-xs py-4 mt-4 border-t-4 border-brand">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <p>© 2026 <strong class="text-white">Provintec Costa Rica</strong> · Soluciones de ingeniería y seguridad · <a href="https://provinteccr.com" target="_blank" rel="noopener" class="hover:text-white underline">provinteccr.com</a></p>
+      <p>Datos guardados en este equipo · v<span id="appVersion"></span></p>
     </div>
   </footer>
 
   <!-- ==================== MODAL: FICHA DE EMPRESA Y 3 ENCARGADOS (PASO 2) ==================== -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
-      <!-- Encabezado Ficha -->
-      <div class="bg-provintec-dark text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div class="animate-modal bg-white sm:rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Encabezado Ficha (relative: el botón cerrar se ancla arriba a la derecha en celular) -->
+      <div class="relative bg-ink text-white px-4 sm:px-5 py-3 sm:py-4 border-b-4 border-brand flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0 pr-10 sm:pr-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="w-6 h-6 rounded-full bg-provintec-amber text-provintec-dark text-xs font-extrabold flex items-center justify-center">2</span>
-            <h3 id="detailCompanyName" class="text-lg font-extrabold tracking-tight">Empresa</h3>
-            <span id="detailStateBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-500/40">Nuevo</span>
+            <span class="step-badge">2</span>
+            <h3 id="detailCompanyName" class="text-lg sm:text-xl font-extrabold uppercase tracking-wide break-words">Empresa</h3>
+            <span id="detailStateBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-white border border-white/30">Nuevo</span>
           </div>
           <p id="detailCompanyMeta" class="text-xs text-slate-300 mt-1"></p>
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="btnFetchContactsInside" onclick="UI.handleFetchContactsForActiveCompany()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-xs font-bold shadow-sm transition cursor-pointer">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            Buscar Decisores y Encargados (Web + LinkedIn)
+          <button id="btnFetchContactsInside" onclick="UI.handleFetchContactsForActiveCompany()" class="btn btn-primary w-full sm:w-auto" title="Busca en la web, LinkedIn y el sitio oficial">
+            <i class="fa-solid fa-magnifying-glass"></i> <span class="sm:hidden">Buscar contactos</span><span class="hidden sm:inline">Buscar decisores y encargados</span>
           </button>
-          <button onclick="UI.closeModal('detailModal')" class="p-2 text-slate-300 hover:text-white cursor-pointer" title="Cerrar ficha">
+          <button onclick="UI.closeModal('detailModal')" class="absolute sm:static top-2 right-2 btn-icon text-slate-300 hover:text-white hover:bg-white/10" title="Cerrar ficha" aria-label="Cerrar ficha">
             <i class="fa-solid fa-xmark text-xl"></i>
           </button>
         </div>
       </div>
 
       <!-- Cuerpo Ficha -->
-      <div class="p-5 overflow-y-auto custom-scroll space-y-5 bg-slate-50 flex-1">
+      <div class="p-3 sm:p-4 sm:p-5 overflow-y-auto custom-scroll space-y-4 sm:space-y-5 bg-mist flex-1">
         <!-- Info general compacta -->
         <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col md:flex-row md:items-start justify-between gap-3">
           <div class="space-y-1.5 text-xs text-slate-600 flex-1">
@@ -333,11 +341,11 @@
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <a id="detailWebLink" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
-              <i class="fa-solid fa-globe mr-1"></i>Sitio Web
+            <a id="detailWebLink" href="#" target="_blank" rel="noopener" class="hidden btn btn-sm btn-outline">
+              <i class="fa-solid fa-globe"></i> Sitio web
             </a>
-            <button onclick="UI.editActiveCompany()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-provintec-dark text-white text-xs font-semibold transition cursor-pointer">
-              <i class="fa-solid fa-pen mr-1"></i>Editar Empresa
+            <button onclick="UI.editActiveCompany()" class="btn btn-sm btn-secondary">
+              <i class="fa-solid fa-pen"></i> Editar empresa
             </button>
           </div>
         </div>
@@ -345,20 +353,20 @@
         <!-- Tarjetas de contactos (una por rol de Config.ROLE_DEFINITIONS) -->
         <div>
           <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-user-tie text-provintec-amber"></i>
-              Contactos por rol (Decisores · Mantenimiento · Operaciones · Seguridad Ocupacional)
+            <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-steel flex items-center gap-2">
+              <i class="fa-solid fa-user-tie text-brand"></i>
+              Contactos por rol
             </h4>
             <span id="detailContactsUpdated" class="text-[11px] text-slate-500"></span>
           </div>
 
-          <div id="contactsCardsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+          <div id="contactsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4"></div>
         </div>
 
         <!-- Historial de mensajes y contactos -->
         <div>
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-2 mb-3">
-            <i class="fa-solid fa-clock-rotate-left text-provintec-amber"></i>
+          <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-steel flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-clock-rotate-left text-brand"></i>
             Historial de contactos
           </h4>
           <div id="detailActivity" class="bg-white rounded-xl border border-slate-200"></div>
@@ -366,17 +374,15 @@
       </div>
 
       <!-- Pie Ficha -->
-      <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs text-slate-500">
-          <i class="fa-solid fa-circle-info text-sky-500 mr-1"></i>
+      <div class="px-3 sm:px-5 py-3 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <span class="hidden md:inline text-xs text-slate-500">
+          <i class="fa-solid fa-circle-info text-steel-light mr-1"></i>
           Solo se guardan datos respaldados por resultados web; si no hay evidencia, el contacto queda vacío.
         </span>
-        <div class="flex items-center gap-2">
-          <button onclick="UI.closeModal('detailModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
-            Cerrar
-          </button>
-          <button onclick="UI.saveActiveCompanyContacts()" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm cursor-pointer">
-            <i class="fa-solid fa-floppy-disk mr-1"></i>Guardar Cambios de Encargados
+        <div class="flex items-center gap-2 w-full md:w-auto">
+          <button onclick="UI.closeModal('detailModal')" class="btn btn-outline flex-1 sm:flex-none">Cerrar</button>
+          <button onclick="UI.saveActiveCompanyContacts()" class="btn btn-primary flex-[2] sm:flex-none">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar contactos
           </button>
         </div>
       </div>
@@ -384,12 +390,12 @@
   </div>
 
   <!-- ==================== MODAL: MOTORES DE BÚSQUEDA E IA ==================== -->
-  <div id="aiModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="bg-provintec-dark text-white px-5 py-4 flex items-center justify-between">
+  <div id="aiModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div class="animate-modal bg-white sm:rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl h-full sm:h-auto max-h-full sm:max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-ink text-white px-4 sm:px-5 py-4 border-b-4 border-brand flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold flex items-center gap-2">
-            <i class="fa-solid fa-globe text-provintec-amber"></i>
+            <i class="fa-solid fa-globe text-brand"></i>
             Motores de Búsqueda Real e IA
           </h3>
           <p class="text-xs text-slate-300">Conecta Google Maps/Search real (Serper) y usa Gemini como extractor sin alucinaciones.</p>
@@ -399,14 +405,13 @@
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto custom-scroll space-y-4">
+      <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-4">
         <!-- Serper.dev -->
         <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <label for="serperApiKeyInput" class="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
               <i class="fa-solid fa-map-location-dot text-emerald-600"></i>
               1. Serper.dev API Key (Google Maps + Google Search REAL) — Recomendado
-              8aed5f5e8e2d3ec48c05845ffe68e06d64d7aec4
             </label>
             <a href="https://serper.dev" target="_blank" rel="noopener" class="text-[11px] font-bold text-emerald-700 hover:underline">
               2,500 búsquedas gratis <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -425,14 +430,14 @@
               <i class="fa-solid fa-magnifying-glass text-sky-600"></i>
               2. Tavily API Key (Respaldo Web Search) — Opcional
             </label>
-            <a href="https://tavily.com" target="_blank" rel="noopener" class="text-[11px] font-bold text-sky-700 hover:underline">
+            <a href="https://tavily.com" target="_blank" rel="noopener" class="text-[11px] font-bold text-brand hover:underline">
               1,000/mes gratis <i class="fa-solid fa-arrow-up-right-from-square"></i>
             </a>
           </div>
           <p class="text-[11px] text-sky-900">
             Si no ingresas Serper ni Tavily, se usa Tavily en modo sin clave (limitado por hora) + lectura directa de webs oficiales.
           </p>
-          <input id="tavilyApiKeyInput" type="password" placeholder="tvly-... (opcional)" class="w-full rounded-lg border border-sky-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <input id="tavilyApiKeyInput" type="password" placeholder="tvly-... (opcional)" class="w-full rounded-lg border border-sky-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
         </div>
 
         <!-- Gemini -->
@@ -447,7 +452,7 @@
             </a>
           </div>
           <div class="relative">
-            <input id="aiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-lg border border-amber-300 bg-white pl-3 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+            <input id="aiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-lg border border-amber-300 bg-white pl-3 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
             <button type="button" onclick="UI.toggleApiKeyVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
               <i id="eyeIcon" class="fa-solid fa-eye"></i>
             </button>
@@ -456,14 +461,14 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="aiModelSelect" class="block text-xs font-bold text-slate-700 mb-1">Modelo Gemini</label>
-              <select id="aiModelSelect" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-provintec-amber">
+              <select id="aiModelSelect" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand">
                 <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
                 <option value="gemini-3.8-flash">gemini-3.8-flash</option>
               </select>
             </div>
             <div class="flex items-end pb-1">
               <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                <input id="aiUseSearchCheckbox" type="checkbox" class="w-4 h-4 accent-amber-500 rounded" />
+                <input id="aiUseSearchCheckbox" type="checkbox" class="w-4 h-4 accent-brand rounded" />
                 Permitir Gemini Grounding si fallan otros motores
               </label>
             </div>
@@ -474,14 +479,14 @@
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" id="btnTestAI" onclick="UI.handleTestAI()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">
+        <button type="button" id="btnTestAI" onclick="UI.handleTestAI()" class="btn btn-sm btn-outline">
           <i class="fa-solid fa-plug mr-1"></i>Probar conexiones
         </button>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="UI.closeModal('aiModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100 cursor-pointer">
+          <button type="button" onclick="UI.closeModal('aiModal')" class="btn btn-sm btn-ghost">
             Cancelar
           </button>
-          <button type="button" onclick="UI.saveAISettings()" class="px-4 py-2 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-xs font-bold cursor-pointer">
+          <button type="button" onclick="UI.saveAISettings()" class="btn btn-primary">
             Guardar Configuración
           </button>
         </div>
@@ -490,11 +495,11 @@
   </div>
 
   <!-- ==================== MODAL: CREAR / EDITAR EMPRESA ==================== -->
-  <div id="companyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="bg-provintec-dark text-white px-5 py-4 flex items-center justify-between">
+  <div id="companyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div class="animate-modal bg-white sm:rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-ink text-white px-4 sm:px-5 py-4 border-b-4 border-brand flex items-center justify-between">
         <h3 id="companyModalTitle" class="text-base font-bold flex items-center gap-2">
-          <i class="fa-solid fa-building-circle-plus text-provintec-amber"></i>
+          <i class="fa-solid fa-building-circle-arrow-right text-brand"></i>
           Nueva Empresa
         </h3>
         <button onclick="UI.closeModal('companyModal')" class="text-slate-300 hover:text-white cursor-pointer">
@@ -502,14 +507,14 @@
         </button>
       </div>
 
-      <form id="companyForm" onsubmit="UI.handleSaveCompany(event)" class="p-5 overflow-y-auto custom-scroll space-y-4">
+      <form id="companyForm" onsubmit="UI.handleSaveCompany(event)" class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-4">
         <input type="hidden" id="editCompanyId" />
         <div id="companyFormFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
-          <button type="button" onclick="UI.closeModal('companyModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">
+          <button type="button" onclick="UI.closeModal('companyModal')" class="btn btn-ghost">
             Cancelar
           </button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-sm font-bold shadow-sm cursor-pointer">
+          <button type="submit" class="btn btn-primary">
             Guardar Empresa
           </button>
         </div>
@@ -518,11 +523,11 @@
   </div>
 
   <!-- ==================== MODAL: REDACTAR MENSAJE ==================== -->
-  <div id="composerModal" class="hidden fixed inset-0 z-[55] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="bg-provintec-dark text-white px-5 py-4 flex items-start justify-between gap-3">
+  <div id="composerModal" class="hidden fixed inset-0 z-[55] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div class="animate-modal bg-white sm:rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl h-full sm:h-auto max-h-full sm:max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-ink text-white px-4 sm:px-5 py-4 border-b-4 border-brand flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-paper-plane text-provintec-amber"></i> Redactar mensaje</h3>
+          <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-paper-plane text-brand"></i> Redactar mensaje</h3>
           <p id="composerWho" class="text-xs text-slate-300 truncate"></p>
         </div>
         <button onclick="UI.closeModal('composerModal')" class="text-slate-300 hover:text-white cursor-pointer">
@@ -537,69 +542,113 @@
         </div>
         <div>
           <label for="composerTemplate" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Plantilla</label>
-          <select id="composerTemplate" onchange="UI.onComposerTemplate(this.value)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber"></select>
+          <select id="composerTemplate" onchange="UI.onComposerTemplate(this.value)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"></select>
         </div>
         <div id="composerSubjectWrap">
           <label for="composerSubject" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Asunto</label>
-          <input id="composerSubject" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+          <input id="composerSubject" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
             <label for="composerBody" class="block text-[11px] font-bold text-slate-500 uppercase">Mensaje <span class="normal-case font-normal">(puedes editarlo)</span></label>
             <span id="composerCounter" class="text-[11px] text-slate-500"></span>
           </div>
-          <textarea id="composerBody" rows="12" oninput="UI.updateComposerCounter()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-provintec-amber font-sans"></textarea>
+          <textarea id="composerBody" rows="12" oninput="UI.updateComposerCounter()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand font-sans"></textarea>
           <p id="composerLengthNote" class="text-[11px] text-slate-500 mt-1"></p>
         </div>
         <div id="composerHistory"></div>
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap justify-between gap-2">
-        <button onclick="UI.closeModal('composerModal')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Cancelar</button>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="UI.copyComposer()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">
-            <i class="fa-regular fa-copy"></i> Copiar mensaje
+        <button onclick="UI.closeModal('composerModal')" class="hidden sm:inline-flex btn btn-ghost">Cancelar</button>
+        <div class="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
+          <button onclick="UI.copyComposer()" class="btn btn-outline">
+            <i class="fa-regular fa-copy"></i> Copiar<span class="hidden sm:inline"> mensaje</span>
           </button>
-          <button id="composerRegisterBtn" onclick="UI.registerComposer()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-            <i class="fa-solid fa-check"></i> Registrar como enviado
+          <button id="composerRegisterBtn" onclick="UI.registerComposer()" class="btn btn-primary">
+            <i class="fa-solid fa-check"></i> Registrar<span class="hidden sm:inline"> como enviado</span>
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: PLANTILLAS Y FIRMA ==================== -->
-  <div id="templatesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="bg-provintec-dark text-white px-5 py-4 flex items-center justify-between">
+  <!-- ==================== MODAL: INFO ASESOR ==================== -->
+  <div id="advisorModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div class="animate-modal bg-white sm:rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg h-full sm:h-auto max-h-full sm:max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-ink text-white px-4 sm:px-5 py-4 border-b-4 border-brand flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-envelope-open-text text-provintec-amber"></i> Plantillas y firma</h3>
+          <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-id-badge text-brand"></i> Info asesor</h3>
+          <p class="text-xs text-slate-300">Se usa en la firma y en las plantillas. Se guarda sólo en esta computadora.</p>
+        </div>
+        <button onclick="UI.closeAdvisorModal()" class="text-slate-300 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 overflow-y-auto custom-scroll">
+        <div id="advisorNotice" class="hidden rounded-lg border border-amber-200 bg-amber-50 text-amber-900 px-3 py-2 text-xs"></div>
+        <div>
+          <label for="advNombre" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre completo *</label>
+          <input id="advNombre" type="text" autocomplete="name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
+        </div>
+        <div>
+          <label for="advCargo" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Cargo en Provintec *</label>
+          <input id="advCargo" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="advWhatsapp" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">WhatsApp *</label>
+            <input id="advWhatsapp" type="tel" placeholder="8888-8888" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
+          </div>
+          <div>
+            <label for="advCorreo" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Correo corporativo</label>
+            <input id="advCorreo" type="email" placeholder="nombre@provinteccr.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
+          </div>
+        </div>
+        <div>
+          <label for="advLinkedin" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Tu LinkedIn <span class="normal-case font-normal">(opcional)</span></label>
+          <input id="advLinkedin" type="url" placeholder="https://www.linkedin.com/in/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
+        </div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+          <p class="text-[11px] font-bold text-slate-500 uppercase mb-1">Datos de Provintec <span class="normal-case font-normal">(iguales para todos los asesores)</span></p>
+          <div id="advisorCompany" class="text-xs text-slate-700 space-y-0.5"></div>
+        </div>
+        <div>
+          <p class="text-[11px] font-bold text-slate-500 uppercase mb-1">Vista previa de la firma</p>
+          <pre id="advisorSignature" class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 whitespace-pre-wrap font-sans"></pre>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="UI.closeAdvisorModal()" class="btn btn-ghost">Cancelar</button>
+        <button onclick="UI.saveAdvisor()" class="btn btn-primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PLANTILLAS ==================== -->
+  <div id="templatesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div class="animate-modal bg-white sm:rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-ink text-white px-4 sm:px-5 py-4 border-b-4 border-brand flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-envelope-open-text text-brand"></i> Plantillas de mensajes</h3>
           <p class="text-xs text-slate-300">Los mensajes se arman con estas plantillas. Las variables entre llaves se reemplazan con los datos del contacto.</p>
         </div>
         <button onclick="UI.closeModal('templatesModal')" class="text-slate-300 hover:text-white cursor-pointer">
           <i class="fa-solid fa-xmark text-xl"></i>
         </button>
       </div>
-      <div class="p-5 overflow-y-auto custom-scroll flex-1 space-y-5">
-        <!-- Datos del asesor -->
-        <section class="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-3"><i class="fa-solid fa-id-badge mr-1"></i>Tus datos (firma de los mensajes)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <input id="meNombre" type="text" placeholder="Tu nombre" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
-            <input id="meCargo" type="text" placeholder="Cargo" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
-            <input id="meTelefono" type="text" placeholder="Teléfono" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
-            <input id="meCorreo" type="email" placeholder="Correo corporativo" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
-          </div>
-          <div class="flex justify-end mt-3">
-            <button onclick="UI.saveUserProfile()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark cursor-pointer">Guardar mis datos</button>
-          </div>
-        </section>
+      <div class="p-4 sm:p-5 overflow-y-auto custom-scroll flex-1 space-y-5">
+        <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+          <i class="fa-solid fa-id-badge text-brand mr-1"></i>
+          Tu nombre, cargo y WhatsApp para la firma se configuran en
+          <button type="button" onclick="UI.closeModal('templatesModal'); UI.openAdvisorModal()" class="font-bold text-brand hover:underline cursor-pointer">Info asesor</button>.
+        </p>
 
         <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
           <!-- Lista -->
           <section class="lg:col-span-2">
             <div class="flex items-center justify-between mb-2">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Plantillas</h4>
-              <button onclick="UI.newTemplate()" class="text-xs font-bold text-sky-700 hover:underline cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Nueva</button>
+              <button onclick="UI.newTemplate()" class="text-xs font-bold text-brand hover:underline cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Nueva</button>
             </div>
             <div id="templatesList" class="space-y-3"></div>
           </section>
@@ -609,11 +658,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="sm:col-span-2">
                 <label for="tplNombre" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre</label>
-                <input id="tplNombre" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+                <input id="tplNombre" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
               </div>
               <div>
                 <label for="tplCanal" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Canal</label>
-                <select id="tplCanal" onchange="UI.onTemplateChannelChange()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber"></select>
+                <select id="tplCanal" onchange="UI.onTemplateChannelChange()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"></select>
               </div>
               <div>
                 <p class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Roles <span class="normal-case font-normal">(ninguno = todos)</span></p>
@@ -622,29 +671,29 @@
             </div>
             <div id="tplAsuntoWrap">
               <label for="tplAsunto" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Asunto</label>
-              <input id="tplAsunto" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+              <input id="tplAsunto" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
             </div>
             <div>
               <label for="tplCuerpo" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Mensaje</label>
-              <textarea id="tplCuerpo" rows="11" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-provintec-amber"></textarea>
+              <textarea id="tplCuerpo" rows="11" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand"></textarea>
             </div>
             <div>
               <p class="text-[11px] font-bold text-slate-500 uppercase mb-1">Insertar variable</p>
               <div id="tplVariables" class="flex flex-wrap gap-1"></div>
             </div>
             <div class="flex flex-wrap justify-between gap-2 pt-1">
-              <button id="tplDeleteBtn" onclick="UI.deleteTemplate()" class="px-3 py-2 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer">Eliminar</button>
+              <button id="tplDeleteBtn" onclick="UI.deleteTemplate()" class="btn btn-sm text-brand hover:bg-brand-50">Eliminar</button>
               <div class="flex gap-2">
-                <button onclick="UI.duplicateTemplate()" class="px-3 py-2 rounded-lg text-xs font-bold border border-slate-300 hover:bg-slate-100 text-slate-700 cursor-pointer">Duplicar</button>
-                <button onclick="UI.saveTemplate()" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Guardar plantilla</button>
+                <button onclick="UI.duplicateTemplate()" class="btn btn-sm btn-outline">Duplicar</button>
+                <button onclick="UI.saveTemplate()" class="btn btn-sm btn-primary">Guardar plantilla</button>
               </div>
             </div>
           </section>
         </div>
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-between gap-2">
-        <button onclick="UI.restoreDefaultTemplates()" class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Restaurar plantillas originales</button>
-        <button onclick="UI.closeModal('templatesModal')" class="px-4 py-2 rounded-lg text-sm font-bold bg-provintec-slate hover:bg-provintec-dark text-white cursor-pointer">Cerrar</button>
+        <button onclick="UI.restoreDefaultTemplates()" class="btn btn-sm btn-ghost">Restaurar plantillas originales</button>
+        <button onclick="UI.closeModal('templatesModal')" class="btn btn-secondary">Cerrar</button>
       </div>
     </div>
   </div>
@@ -652,7 +701,7 @@
   <!-- ==================== MODAL: ELIMINAR EMPRESAS ==================== -->
   <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-      <div class="bg-provintec-dark text-white px-5 py-4 flex items-center justify-between">
+      <div class="bg-ink text-white px-4 sm:px-5 py-4 border-b-4 border-brand flex items-center justify-between">
         <h3 id="deleteModalTitle" class="text-base font-bold flex items-center gap-2">
           <i class="fa-solid fa-trash-can text-red-400"></i> Eliminar empresa
         </h3>
@@ -664,26 +713,26 @@
         <ul id="deleteModalList" class="text-sm text-slate-700 space-y-1 max-h-32 overflow-y-auto custom-scroll"></ul>
         <div>
           <label for="deleteReason" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Motivo</label>
-          <select id="deleteReason" onchange="UI.onDeleteReasonChange()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber"></select>
+          <select id="deleteReason" onchange="UI.onDeleteReasonChange()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"></select>
         </div>
         <label class="flex items-start gap-2 text-sm text-slate-700 cursor-pointer">
-          <input id="deleteBlock" type="checkbox" checked class="mt-0.5 accent-amber-500" />
+          <input id="deleteBlock" type="checkbox" checked class="mt-0.5 accent-brand" />
           <span>No volver a mostrar en búsquedas futuras <span class="block text-[11px] text-slate-500">Se guarda en "Descartados", donde puedes restaurarla.</span></span>
         </label>
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
-        <button onclick="UI.closeModal('deleteModal')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Cancelar</button>
-        <button id="deleteConfirmBtn" onclick="UI.confirmDelete()" class="px-4 py-2 rounded-lg text-sm font-bold bg-red-600 hover:bg-red-700 text-white cursor-pointer">Eliminar</button>
+        <button onclick="UI.closeModal('deleteModal')" class="btn btn-ghost">Cancelar</button>
+        <button id="deleteConfirmBtn" onclick="UI.confirmDelete()" class="btn btn-primary">Eliminar</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL: DESCARTADOS ==================== -->
-  <div id="blocklistModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="bg-provintec-dark text-white px-5 py-4 flex items-center justify-between">
+  <div id="blocklistModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div class="animate-modal bg-white sm:rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-ink text-white px-4 sm:px-5 py-4 border-b-4 border-brand flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-ban text-provintec-amber"></i> Descartados</h3>
+          <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-ban text-brand"></i> Descartados</h3>
           <p class="text-xs text-slate-300">No vuelven a aparecer en las búsquedas. Restaurar no recupera la empresa: sólo permite que vuelva a encontrarse.</p>
         </div>
         <button onclick="UI.closeModal('blocklistModal')" class="text-slate-300 hover:text-white cursor-pointer">
@@ -692,19 +741,19 @@
       </div>
       <div id="blocklistBody" class="p-4 overflow-y-auto custom-scroll flex-1"></div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-between gap-2">
-        <button onclick="UI.handleClearBlocklist()" class="px-3 py-2 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer">Vaciar lista</button>
-        <button onclick="UI.closeModal('blocklistModal')" class="px-4 py-2 rounded-lg text-sm font-bold bg-provintec-slate hover:bg-provintec-dark text-white cursor-pointer">Cerrar</button>
+        <button onclick="UI.handleClearBlocklist()" class="btn btn-sm text-brand hover:bg-brand-50">Vaciar lista</button>
+        <button onclick="UI.closeModal('blocklistModal')" class="btn btn-secondary">Cerrar</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL: CONFIGURAR CAMPOS ==================== -->
-  <div id="fieldsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="bg-provintec-dark text-white px-5 py-4 flex items-center justify-between">
+  <div id="fieldsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div class="animate-modal bg-white sm:rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl h-full sm:h-auto max-h-full sm:max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-ink text-white px-4 sm:px-5 py-4 border-b-4 border-brand flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold flex items-center gap-2">
-            <i class="fa-solid fa-sliders text-provintec-amber"></i>
+            <i class="fa-solid fa-sliders text-brand"></i>
             Configurar Columnas y Campos de Empresa
           </h3>
           <p class="text-xs text-slate-300">Activa, desactiva o agrega campos personalizados (reflejados en tabla, formulario y Excel).</p>
@@ -714,7 +763,7 @@
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto custom-scroll space-y-5">
+      <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-5">
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Campos de Empresa</h4>
           <div id="fieldsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
@@ -723,13 +772,13 @@
         <div class="border-t border-slate-200 pt-4 space-y-2.5">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Agregar campo personalizado</h4>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="newFieldLabel" type="text" placeholder="Ej: Próximo seguimiento" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
-            <select id="newFieldType" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-provintec-amber">
+            <input id="newFieldLabel" type="text" placeholder="Ej: Próximo seguimiento" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
+            <select id="newFieldType" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand">
               <option value="text">Texto</option>
               <option value="number">Número</option>
               <option value="date">Fecha</option>
             </select>
-            <button type="button" onclick="UI.handleAddCustomField()" class="px-4 py-2 rounded-lg bg-provintec-slate hover:bg-provintec-dark text-white text-sm font-semibold cursor-pointer">
+            <button type="button" onclick="UI.handleAddCustomField()" class="btn btn-secondary">
               <i class="fa-solid fa-plus mr-1"></i>Agregar
             </button>
           </div>
@@ -737,7 +786,7 @@
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button onclick="UI.closeModal('fieldsModal')" class="px-5 py-2 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-sm font-bold cursor-pointer">
+        <button onclick="UI.closeModal('fieldsModal')" class="btn btn-primary">
           Listo
         </button>
       </div>
@@ -745,7 +794,7 @@
   </div>
 
   <!-- ==================== TOAST CONTAINER ==================== -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-3 sm:right-5 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-1.5rem)] pointer-events-none"></div>
 
   <!-- ==================== ARQUITECTURA MODULAR ==================== -->
   <!-- Orden de carga obligatorio: config → filters → store → services → contact-finder → messaging → ui → ui-messaging → main -->

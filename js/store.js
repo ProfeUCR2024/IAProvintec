@@ -38,7 +38,7 @@ const Store = {
   /** Plantillas de mensajes (editables). */
   templates: [],
   /** Datos del asesor para firmar los mensajes. */
-  userProfile: { nombre: '', cargo: 'Asesor Técnico Comercial', telefono: '', correo: '' },
+  userProfile: { nombre: '', cargo: 'Asesor Técnico Comercial', whatsapp: '', correo: '', linkedin: '' },
   /** Selección múltiple de la tabla (estado de UI, no se persiste). */
   selectedIds: new Set(),
 
@@ -58,7 +58,11 @@ const Store = {
     this.templates = Array.isArray(savedTemplates) && savedTemplates.length
       ? savedTemplates
       : structuredClone(Config.DEFAULT_TEMPLATES);
-    this.userProfile = { ...this.userProfile, ...this._loadJSON(Config.STORAGE_KEYS.USER_PROFILE, {}) };
+    const savedProfile = this._loadJSON(Config.STORAGE_KEYS.USER_PROFILE, {});
+    // v0.4.0 guardaba "telefono": pasa a "whatsapp".
+    if (savedProfile.telefono && !savedProfile.whatsapp) savedProfile.whatsapp = savedProfile.telefono;
+    delete savedProfile.telefono;
+    this.userProfile = { ...this.userProfile, ...savedProfile };
     this.saveAll();
   },
   _normalizeCompany(c) {
@@ -273,6 +277,16 @@ const Store = {
   restoreDefaultTemplates() {
     this.templates = structuredClone(Config.DEFAULT_TEMPLATES);
     this.saveAll();
+  },
+
+  /** Campos de Info asesor que faltan para poder armar mensajes. */
+  missingProfileFields() {
+    const p = this.userProfile;
+    return [
+      !p.nombre?.trim() && 'nombre completo',
+      !p.cargo?.trim() && 'cargo',
+      !p.whatsapp?.trim() && 'WhatsApp'
+    ].filter(Boolean);
   },
 
   saveUserProfile(profile) {

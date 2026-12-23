@@ -1,0 +1,12 @@
+{
+  "name": "provintec-prospect-finder",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Provintec Prospect Finder — herramientas de desarrollo",
+  "scripts": {
+    "build:css": "node scripts/build-css.mjs"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4.1.0"
+  }
+}

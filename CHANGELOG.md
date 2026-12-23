@@ -2,6 +2,39 @@
 
 Formato: [versión] — fecha. Versionado semántico (MAYOR.MENOR.PARCHE).
 
+## [0.5.0] — 2026-12-23
+Rediseño con la identidad de provinteccr.com y diseño responsivo.
+
+### Cambiado
+- Paleta, tipografía y logo de Provintec: rojo #E3221D, gris #54544B, texto #363636, fondo #F1F1F1;
+  títulos en Exo 2 y texto en Arimo; botones en mayúsculas con esquinas rectas.
+- Cabecera blanca con el logo oficial y franja roja de navegación, como en el sitio corporativo.
+- Celular y tableta: menú plegable, filtros plegables, lista de tarjetas en lugar de la tabla
+  (con selección, orden y acceso directo a ficha, editar y eliminar), barra de selección fija
+  abajo y ventanas a pantalla completa. Textos de botones abreviados en pantallas pequeñas.
+- Botones de guardar y acciones principales unificados en el rojo de la marca.
+- Estilos compilados localmente (`css/tailwind.css`) e íconos de Font Awesome incluidos en
+  `assets/vendor/`: la interfaz ya no depende de CDN para verse bien (sí Google Fonts y SheetJS).
+
+### Seguridad
+- Se quitó una clave de Serper que aparecía escrita en la etiqueta de la ventana "Motores e IA".
+
+## [0.4.1] — 2026-12-23
+### Agregado
+- Botón **Info asesor** en la cabecera, con indicador verde/ámbar según esté completo: nombre completo,
+  cargo en Provintec y WhatsApp (obligatorios), correo corporativo y LinkedIn personal (opcionales).
+  Valida que el WhatsApp sea un celular de Costa Rica y muestra la vista previa de la firma.
+- Datos de Provintec en `Config.COMPANY_INFO` (sitio web y LinkedIn corporativo), iguales para todos
+  los asesores; se muestran sólo para consulta en Info asesor.
+- Variables de plantilla `{asesorWhatsApp}`, `{asesorLinkedin}`, `{linkedinProvintec}` y `{webProvintec}`.
+  La firma incluye WhatsApp, correo, sitio web y LinkedIn de Provintec.
+
+### Cambiado
+- Si faltan datos del asesor al redactar, se abre Info asesor y, al guardar, se continúa con el mensaje.
+- Los datos del asesor salen de la ventana de plantillas (que pasa a llamarse "Plantillas").
+- Los datos guardados en v0.4.0 se migran solos (`telefono` → `whatsapp`); `{asesorTelefono}` sigue
+  funcionando en plantillas existentes.
+
 ## [0.4.0] — 2026-12-23
 Fase 2 de 3: plantillas, vista previa y registro de envíos.
 

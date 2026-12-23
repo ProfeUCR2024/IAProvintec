@@ -7,7 +7,18 @@
  * 1. CAPA: CONFIG
  */
 const Config = {
-  APP_VERSION: '0.4.0',
+  APP_VERSION: '0.5.0',
+
+  /**
+   * Datos de Provintec: iguales para todos los asesores, por eso viven en el código.
+   * En la versión de escritorio pasarán a un archivo de configuración que acompaña al instalador.
+   */
+  COMPANY_INFO: {
+    nombre: 'Provintec Costa Rica',
+    web: 'https://provinteccr.com',
+    linkedin: 'https://www.linkedin.com/company/provinteccr/',
+    telefono: ''
+  },
 
   STORAGE_KEYS: {
     COMPANIES: 'provintec_v3_companies',
@@ -40,11 +51,14 @@ const Config = {
     { key: 'canton', label: 'Cantón de la empresa' },
     { key: 'provincia', label: 'Provincia de la empresa' },
     { key: 'producto', label: 'Producto o servicio de interés' },
-    { key: 'asesor', label: 'Tu nombre' },
-    { key: 'asesorCargo', label: 'Tu cargo' },
-    { key: 'asesorTelefono', label: 'Tu teléfono' },
-    { key: 'asesorCorreo', label: 'Tu correo' },
-    { key: 'firma', label: 'Firma completa (nombre, cargo, Provintec, teléfono y correo)' }
+    { key: 'asesor', label: 'Tu nombre completo' },
+    { key: 'asesorCargo', label: 'Tu cargo en Provintec' },
+    { key: 'asesorWhatsApp', label: 'Tu número de WhatsApp' },
+    { key: 'asesorCorreo', label: 'Tu correo corporativo' },
+    { key: 'asesorLinkedin', label: 'Tu perfil de LinkedIn' },
+    { key: 'linkedinProvintec', label: 'LinkedIn corporativo de Provintec' },
+    { key: 'webProvintec', label: 'Sitio web de Provintec' },
+    { key: 'firma', label: 'Firma completa (nombre, cargo, WhatsApp, correo, web y LinkedIn de Provintec)' }
   ],
 
   /**
@@ -159,7 +173,7 @@ Si prefiere no recibir más información, basta con responder a este correo.`
     {
       id: 'tpl-whatsapp-llamada', nombre: 'Seguimiento tras llamada', canal: 'whatsapp', roles: [],
       asunto: '',
-      cuerpo: 'Buen día {primerNombre}, le saluda {asesor} de Provintec. Gracias por su tiempo en la llamada. Le dejo mis datos para coordinar la visita a {empresa}: {asesorTelefono} · {asesorCorreo}. Quedo atento.'
+      cuerpo: 'Buen día {primerNombre}, le saluda {asesor} de Provintec. Gracias por su tiempo en la llamada. Le dejo mis datos para coordinar la visita a {empresa}: WhatsApp {asesorWhatsApp} · {asesorCorreo}. Quedo atento.'
     },
     {
       id: 'tpl-whatsapp-visita', nombre: 'Seguimiento tras visita', canal: 'whatsapp', roles: [],

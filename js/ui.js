@@ -16,6 +16,7 @@ const UI = {
       .map(r => `<option value="${r.key}">${this.escape(r.label)}</option>`).join('');
     this.populateFilters();
     this.updateEngineIndicators();
+    this.updateAdvisorIndicator();
     this.renderAll();
   },
 
@@ -38,13 +39,13 @@ const UI = {
       success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
       error: 'bg-red-900 text-red-50 border-red-700',
       warning: 'bg-amber-900 text-amber-50 border-amber-700',
-      info: 'bg-provintec-dark text-white border-slate-700'
+      info: 'bg-ink text-white border-slate-700'
     };
     const icons = {
       success: 'fa-circle-check text-emerald-400',
       error: 'fa-triangle-exclamation text-red-400',
       warning: 'fa-circle-exclamation text-amber-400',
-      info: 'fa-circle-info text-provintec-amber'
+      info: 'fa-circle-info text-brand'
     };
     el.className = `pointer-events-auto animate-toast rounded-xl border shadow-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-start gap-2.5 ${colors[type] || colors.info}`;
     el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5"></i><span class="flex-1">${this.escape(message)}</span>`;
@@ -71,18 +72,18 @@ const UI = {
     const hasGemini = !!Store.aiSettings.apiKey?.trim();
 
     if (hasSerper) {
-      dot.className = 'fa-solid fa-circle text-[8px] text-emerald-400';
-      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      dot.className = 'fa-solid fa-circle text-[8px] text-emerald-300';
+      badge.className = 'hidden md:inline-flex items-center px-2 py-1 border text-[10px] font-bold uppercase tracking-wider border-emerald-200 bg-emerald-50 text-emerald-800';
       badge.textContent = hasGemini
         ? 'Motor: Serper + Tavily (respaldo) + Gemini'
         : 'Motor: Serper + Tavily (respaldo)';
     } else if (hasTavily) {
-      dot.className = 'fa-solid fa-circle text-[8px] text-sky-400';
-      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
+      dot.className = 'fa-solid fa-circle text-[8px] text-white';
+      badge.className = 'hidden md:inline-flex items-center px-2 py-1 border text-[10px] font-bold uppercase tracking-wider border-slate-200 bg-mist text-steel';
       badge.textContent = hasGemini ? 'Motor: Tavily + Gemini' : 'Motor: Tavily';
     } else {
-      dot.className = 'fa-solid fa-circle text-[8px] text-amber-400';
-      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+      dot.className = 'fa-solid fa-circle text-[8px] text-amber-300';
+      badge.className = 'hidden md:inline-flex items-center px-2 py-1 border text-[10px] font-bold uppercase tracking-wider border-amber-200 bg-amber-50 text-amber-800';
       badge.textContent = 'Motor: Tavily sin clave (configura Serper para Maps)';
     }
   },
@@ -206,7 +207,7 @@ const UI = {
 
     const sortIcon = key => {
       if (Store.sort.key !== key) return 'fa-sort text-slate-500';
-      return Store.sort.dir === 'asc' ? 'fa-sort-up text-provintec-amber' : 'fa-sort-down text-provintec-amber';
+      return Store.sort.dir === 'asc' ? 'fa-sort-up text-brand' : 'fa-sort-down text-brand';
     };
 
     // Selección: se descartan ids que ya no existen.
@@ -218,7 +219,7 @@ const UI = {
     document.getElementById('tableHead').innerHTML = `
       <tr>
         <th class="pl-4 pr-1 py-3 w-8">
-          <input type="checkbox" ${pageAllSelected ? 'checked' : ''} onchange="UI.toggleSelectPage(this.checked)" title="Seleccionar las empresas de esta página" aria-label="Seleccionar página" class="accent-amber-500 w-4 h-4 cursor-pointer" />
+          <input type="checkbox" ${pageAllSelected ? 'checked' : ''} onchange="UI.toggleSelectPage(this.checked)" title="Seleccionar las empresas de esta página" aria-label="Seleccionar página" class="accent-brand w-4 h-4 cursor-pointer" />
         </th>
         ${visibleFields.map(f => `
           <th onclick="UI.onSort('${f.key}')" class="px-4 py-3 font-semibold whitespace-nowrap cursor-pointer hover:bg-slate-800 transition select-none">
@@ -226,7 +227,7 @@ const UI = {
           </th>
         `).join('')}
         <th onclick="UI.onSort('_rolesCount')" class="px-4 py-3 font-semibold whitespace-nowrap text-center cursor-pointer hover:bg-slate-800 transition select-none">
-          <span class="inline-flex items-center gap-1.5">Encargados <i class="fa-solid ${sortIcon('_rolesCount')}"></i></span>
+          <span class="inline-flex items-center gap-1.5">Contactos <i class="fa-solid ${sortIcon('_rolesCount')}"></i></span>
         </th>
         <th class="px-4 py-3 font-semibold whitespace-nowrap text-center">Paso 2 · Ficha</th>
         <th class="px-4 py-3 font-semibold whitespace-nowrap text-center">Acciones</th>
@@ -253,11 +254,11 @@ const UI = {
           const val = c[f.key] ?? '';
           if (f.key === 'empresa') {
             const safeWeb = Services.SearchEngine.safeUrl(c.web);
-            return `<td class="px-4 py-3 font-bold text-provintec-dark whitespace-nowrap">
-              <button onclick="UI.openDetailModal('${c.id}')" class="hover:text-provintec-amber text-left transition cursor-pointer">
+            return `<td class="px-4 py-3 font-bold text-ink whitespace-nowrap">
+              <button onclick="UI.openDetailModal('${c.id}')" class="hover:text-brand text-left transition cursor-pointer">
                 ${this.escape(val)}
               </button>
-              ${safeWeb ? `<a href="${this.escape(safeWeb)}" target="_blank" rel="noopener" class="ml-1.5 text-slate-400 hover:text-provintec-amber text-xs" title="Sitio web"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
+              ${safeWeb ? `<a href="${this.escape(safeWeb)}" target="_blank" rel="noopener" class="ml-1.5 text-slate-400 hover:text-brand text-xs" title="Sitio web"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
             </td>`;
           }
           if (f.key === 'estado') {
@@ -270,7 +271,7 @@ const UI = {
           if (f.key === 'subsector') {
             const isCedis = String(val).toLowerCase().includes('cedis');
             return `<td class="px-4 py-3 whitespace-nowrap">
-              <span class="text-xs font-medium ${isCedis ? 'bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md' : 'text-slate-700'}">
+              <span class="text-xs font-medium ${isCedis ? 'bg-brand-50 text-brand-dark border border-brand-100 px-2 py-0.5' : 'text-slate-700'}">
                 ${this.escape(val)}
               </span>
             </td>`;
@@ -280,9 +281,9 @@ const UI = {
 
         const selected = Store.selectedIds.has(c.id);
         return `
-          <tr class="${selected ? 'bg-amber-50' : 'hover:bg-amber-50/40'} transition">
+          <tr class="${selected ? 'bg-brand-50' : 'hover:bg-mist'} transition">
             <td class="pl-4 pr-1 py-3">
-              <input type="checkbox" ${selected ? 'checked' : ''} onchange="UI.toggleSelect('${c.id}', this.checked)" aria-label="Seleccionar ${this.escape(c.empresa)}" class="accent-amber-500 w-4 h-4 cursor-pointer" />
+              <input type="checkbox" ${selected ? 'checked' : ''} onchange="UI.toggleSelect('${c.id}', this.checked)" aria-label="Seleccionar ${this.escape(c.empresa)}" class="accent-brand w-4 h-4 cursor-pointer" />
             </td>
             ${tds}
             <td class="px-4 py-3 whitespace-nowrap text-center">
@@ -291,14 +292,14 @@ const UI = {
               </span>
             </td>
             <td class="px-4 py-3 whitespace-nowrap text-center">
-              <button onclick="UI.openDetailModal('${c.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-provintec-slate hover:bg-provintec-dark text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                <i class="fa-solid fa-address-card text-provintec-amber"></i>
-                Ver Ficha / Buscar Encargados
+              <button onclick="UI.openDetailModal('${c.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-steel hover:bg-ink text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                <i class="fa-solid fa-address-card text-brand"></i>
+                Ficha
               </button>
             </td>
             <td class="px-4 py-3 whitespace-nowrap text-center">
               <div class="inline-flex items-center gap-1">
-                <button onclick="UI.openCompanyModal('${c.id}')" title="Editar empresa" class="p-2 rounded-lg text-slate-500 hover:text-provintec-amber hover:bg-amber-50 transition cursor-pointer">
+                <button onclick="UI.openCompanyModal('${c.id}')" title="Editar empresa" class="p-2 rounded-lg text-slate-500 hover:text-brand hover:bg-amber-50 transition cursor-pointer">
                   <i class="fa-solid fa-pen-to-square"></i>
                 </button>
                 <button onclick="UI.handleDeleteCompany('${c.id}')" title="Eliminar empresa" class="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
@@ -311,9 +312,94 @@ const UI = {
       }).join('');
     }
 
+    this.renderCardList(items);
+    const mobileSelect = document.getElementById('mobileSelectPage');
+    if (mobileSelect) mobileSelect.checked = pageAllSelected;
+    const mobileSort = document.getElementById('mobileSort');
+    if (mobileSort) {
+      const value = `${Store.sort.key}:${Store.sort.dir}`;
+      if (![...mobileSort.options].some(o => o.value === value)) {
+        mobileSort.add(new Option('Columna de la tabla', value));
+      }
+      mobileSort.value = value;
+    }
+    this.updateFiltersCount();
+
     document.getElementById('pageInfo').textContent = `Página ${page} de ${totalPages}`;
     document.getElementById('btnPrevPage').disabled = page <= 1;
     document.getElementById('btnNextPage').disabled = page >= totalPages;
+  },
+
+  // -------- Diseño responsivo --------
+
+  /** Lista de tarjetas que reemplaza a la tabla en pantallas pequeñas. */
+  renderCardList(items) {
+    const list = document.getElementById('cardList');
+    if (!list) return;
+    const totalRoles = Config.ROLE_DEFINITIONS.length;
+    list.innerHTML = items.map(c => {
+      const selected = Store.selectedIds.has(c.id);
+      const filled = Store.countFilledRoles(c);
+      const phoneDigits = String(c.telefono || '').replace(/[^\d+]/g, '');
+      const place = [c.canton, c.provincia].filter(Boolean).join(', ');
+      return `
+        <article class="px-4 py-3.5 flex gap-3 ${selected ? 'bg-brand-50' : 'bg-white'}">
+          <input type="checkbox" ${selected ? 'checked' : ''} onchange="UI.toggleSelect('${c.id}', this.checked)" aria-label="Seleccionar ${this.escape(c.empresa)}" class="mt-1 w-5 h-5 shrink-0 accent-brand" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <button type="button" onclick="UI.openDetailModal('${c.id}')" class="text-left font-bold text-ink leading-snug break-words">${this.escape(c.empresa)}</button>
+              <span class="shrink-0 inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border ${this.getStateBadge(c.estado || 'Nuevo')}">${this.escape(c.estado || 'Nuevo')}</span>
+            </div>
+            <p class="text-xs text-steel mt-0.5 truncate">${this.escape([c.subsector, place].filter(Boolean).join(' · '))}</p>
+            ${c.telefono ? `<a href="tel:${this.escape(phoneDigits)}" class="inline-flex items-center gap-1.5 text-xs text-steel mt-1 py-0.5"><i class="fa-solid fa-phone text-[10px] text-brand"></i>${this.escape(c.telefono)}</a>` : ''}
+            <div class="flex items-center justify-between gap-2 mt-2.5">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${filled === totalRoles ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : filled ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">
+                <i class="fa-solid fa-user-tie text-[10px]"></i> ${filled}/${totalRoles}
+              </span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="UI.openDetailModal('${c.id}')" class="btn btn-sm btn-secondary"><i class="fa-solid fa-address-card"></i> Ficha</button>
+                <button type="button" onclick="UI.openCompanyModal('${c.id}')" class="btn-icon" title="Editar" aria-label="Editar ${this.escape(c.empresa)}"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" onclick="UI.handleDeleteCompany('${c.id}')" class="btn-icon hover:text-brand" title="Eliminar" aria-label="Eliminar ${this.escape(c.empresa)}"><i class="fa-solid fa-trash-can"></i></button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+    }).join('');
+  },
+
+  toggleMenu(force) {
+    const menu = document.getElementById('mainMenu');
+    const open = typeof force === 'boolean' ? force : menu.classList.contains('hidden');
+    menu.classList.toggle('hidden', !open);
+    menu.classList.toggle('flex', open);
+    document.getElementById('menuToggle').setAttribute('aria-expanded', String(open));
+  },
+
+  closeMenu() {
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    this.toggleMenu(false);
+  },
+
+  /** En celular los filtros de provincia, cantón, subsector y estado se pliegan. */
+  toggleFilters() {
+    const items = document.querySelectorAll('.js-filter');
+    const show = [...items].some(el => el.classList.contains('hidden'));
+    items.forEach(el => el.classList.toggle('hidden', !show));
+  },
+
+  updateFiltersCount() {
+    const el = document.getElementById('filtersCount');
+    if (!el) return;
+    const f = Store.filters;
+    const n = [f.province !== 'Todas', f.canton !== 'Todos', f.subsector !== 'Todos', f.state !== 'Todos'].filter(Boolean).length;
+    el.textContent = n ? ` (${n})` : '';
+  },
+
+  onMobileSort(value) {
+    const [key, dir] = value.split(':');
+    Store.sort = { key, dir: dir || 'asc' };
+    Store.pagination.page = 1;
+    this.renderAll();
   },
 
   // -------- Paso 1: Descubrimiento Real de Empresas --------
@@ -336,7 +422,7 @@ const UI = {
       this.toast(err.message || 'Error al buscar empresas reales.', 'error');
     } finally {
       btn.disabled = false;
-      btn.innerHTML = `<i class="fa-solid fa-magnifying-glass-location"></i> Buscar Empresas Reales`;
+      btn.innerHTML = `<i class="fa-solid fa-magnifying-glass-location"></i> Buscar empresas reales`;
     }
   },
 
@@ -370,7 +456,7 @@ const UI = {
       this.toast(err.message || 'Error al buscar la empresa.', 'error');
     } finally {
       btn.disabled = false;
-      btn.innerHTML = `<i class="fa-solid fa-building-circle-check"></i> Buscar Empresa`;
+      btn.innerHTML = `<i class="fa-solid fa-building-circle-check"></i> Buscar empresa`;
     }
   },
 
@@ -482,7 +568,7 @@ const UI = {
     if (Array.isArray(company.fuentes) && company.fuentes.length) {
       sourcesList.innerHTML = company.fuentes
         .filter(s => Services.SearchEngine.safeUrl(s.url))
-        .map(s => `<a href="${this.escape(s.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-800 border border-slate-200 text-[11px] max-w-[230px] truncate" title="${this.escape(s.title)}">
+        .map(s => `<a href="${this.escape(s.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand border border-slate-200 text-[11px] max-w-[230px] truncate" title="${this.escape(s.title)}">
           <i class="fa-solid fa-link text-[9px] text-slate-400"></i>${this.escape(s.title || s.url)}
         </a>`)
         .join('');
@@ -507,7 +593,7 @@ const UI = {
       : 'Sin consulta aún';
 
     const colorStyles = {
-      amber: { border: 'border-amber-200', header: 'bg-amber-50 text-amber-900', icon: 'bg-amber-500 text-provintec-dark' },
+      amber: { border: 'border-amber-200', header: 'bg-amber-50 text-amber-900', icon: 'bg-amber-500 text-ink' },
       sky: { border: 'border-sky-200', header: 'bg-sky-50 text-sky-900', icon: 'bg-sky-600 text-white' },
       emerald: { border: 'border-emerald-200', header: 'bg-emerald-50 text-emerald-900', icon: 'bg-emerald-600 text-white' },
       violet: { border: 'border-violet-200', header: 'bg-violet-50 text-violet-900', icon: 'bg-violet-600 text-white' },
@@ -541,7 +627,7 @@ const UI = {
               <div>
                 <h5 class="text-xs font-extrabold leading-tight">${role.label}</h5>
                 <div class="flex items-center gap-1 mt-0.5">
-                  ${role.decisor ? `<span class="px-1.5 py-px rounded text-[9px] font-bold bg-provintec-dark text-white">DECISOR</span>` : ''}
+                  ${role.decisor ? `<span class="px-1.5 py-px rounded text-[9px] font-bold bg-ink text-white">DECISOR</span>` : ''}
                   ${conf ? `<span class="px-1.5 py-px rounded border text-[9px] font-bold uppercase ${confClass}" title="Confianza de la coincidencia">${this.escape(conf)}</span>` : ''}
                 </div>
               </div>
@@ -556,27 +642,27 @@ const UI = {
           <div class="p-4 space-y-3 flex-1">
             <div>
               <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre</label>
-              <input id="role_${role.key}_nombre" type="text" value="${this.escape(person.nombre)}" placeholder="Nombre del contacto" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+              <input id="role_${role.key}_nombre" type="text" value="${this.escape(person.nombre)}" placeholder="Nombre del contacto" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Cargo</label>
-              <input id="role_${role.key}_cargo" type="text" value="${this.escape(person.cargo)}" placeholder="Cargo según la fuente" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+              <input id="role_${role.key}_cargo" type="text" value="${this.escape(person.cargo)}" placeholder="Cargo según la fuente" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Teléfono</label>
-              <input id="role_${role.key}_telefono" type="text" value="${this.escape(person.telefono)}" placeholder="Ej: 2222-3333 / 8888-9999" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+              <input id="role_${role.key}_telefono" type="text" value="${this.escape(person.telefono)}" placeholder="Ej: 2222-3333 / 8888-9999" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Correo electrónico</label>
-              <input id="role_${role.key}_correo" type="email" value="${this.escape(person.correo)}" placeholder="correo@empresa.com" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+              <input id="role_${role.key}_correo" type="email" value="${this.escape(person.correo)}" placeholder="correo@empresa.com" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">URL LinkedIn (Directa)</label>
-              <input id="role_${role.key}_linkedin" type="url" value="${this.escape(person.linkedin || '')}" placeholder="https://www.linkedin.com/in/..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+              <input id="role_${role.key}_linkedin" type="url" value="${this.escape(person.linkedin || '')}" placeholder="https://www.linkedin.com/in/..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Perfil o fuente directa</label>
-              <input id="role_${role.key}_perfil" type="url" value="${this.escape(person.perfil || '')}" placeholder="https://..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-provintec-amber" />
+              <input id="role_${role.key}_perfil" type="url" value="${this.escape(person.perfil || '')}" placeholder="https://..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand" />
             </div>
             ${candidates.length ? `
             <div class="pt-2 border-t border-dashed border-slate-200">
@@ -584,9 +670,9 @@ const UI = {
               <ul class="space-y-1">
                 ${candidates.map((c, i) => `
                   <li class="flex items-center gap-1.5 text-[11px]">
-                    <button type="button" onclick="UI.useCandidate('${role.key}', ${i})" class="px-1.5 py-px rounded bg-slate-100 hover:bg-amber-100 text-slate-700 font-bold border border-slate-200" title="Usar este contacto">Usar</button>
+                    <button type="button" onclick="UI.useCandidate('${role.key}', ${i})" class="px-1.5 py-px rounded bg-slate-100 hover:bg-brand-50 text-slate-700 font-bold border border-slate-200" title="Usar este contacto">Usar</button>
                     <button type="button" onclick="UI.discardCandidate('${role.key}', ${i})" class="w-5 h-5 rounded text-slate-400 hover:text-red-600 hover:bg-red-50" title="Descartar este perfil para esta empresa"><i class="fa-solid fa-xmark text-[10px]"></i></button>
-                    <a href="${this.escape(Services.SearchEngine.safeUrl(c.linkedin) || '#')}" target="_blank" rel="noopener" class="truncate text-sky-700 hover:underline" title="${this.escape(c.cargo || '')}">${this.escape(c.nombre)}</a>
+                    <a href="${this.escape(Services.SearchEngine.safeUrl(c.linkedin) || '#')}" target="_blank" rel="noopener" class="truncate text-brand hover:underline" title="${this.escape(c.cargo || '')}">${this.escape(c.nombre)}</a>
                     <span class="text-slate-400 truncate">${this.escape((c.cargo || '').slice(0, 40))}</span>
                   </li>`).join('')}
               </ul>
@@ -594,7 +680,7 @@ const UI = {
           </div>
 
           <div class="px-4 pt-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
-            <button type="button" onclick="UI.openComposer('${role.key}')" ${person.noContactar ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-provintec-amber hover:bg-provintec-amberHover text-provintec-dark text-xs font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <button type="button" onclick="UI.openComposer('${role.key}')" ${person.noContactar ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand hover:bg-brand-dark text-white text-xs font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
               <i class="fa-solid fa-paper-plane"></i> Redactar mensaje
             </button>
             <label class="inline-flex items-center gap-1 text-[11px] font-semibold ${person.noContactar ? 'text-red-700' : 'text-slate-500'} cursor-pointer" title="El contacto pidió no recibir mensajes">
@@ -620,7 +706,7 @@ const UI = {
 
     const btn = document.getElementById('btnFetchContactsInside');
     btn.disabled = true;
-    btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Buscando en Web + LinkedIn...`;
+    btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Buscando…`;
 
     try {
       const result = await Services.AIService.findContactsForCompany(company);
@@ -638,7 +724,7 @@ const UI = {
       this.toast(err.message || 'Error consultando encargados.', 'error');
     } finally {
       btn.disabled = false;
-      btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Buscar Decisores y Encargados (Web + LinkedIn)`;
+      btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> <span class="sm:hidden">Buscar contactos</span><span class="hidden sm:inline">Buscar decisores y encargados</span>`;
     }
   },
 
@@ -766,8 +852,8 @@ const UI = {
     const existing = id ? Store.getById(id) : null;
     document.getElementById('editCompanyId').value = existing ? existing.id : '';
     document.getElementById('companyModalTitle').innerHTML = existing
-      ? `<i class="fa-solid fa-pen-to-square text-provintec-amber"></i> Editar Empresa`
-      : `<i class="fa-solid fa-building-circle-plus text-provintec-amber"></i> Nueva Empresa`;
+      ? `<i class="fa-solid fa-pen-to-square text-brand"></i> Editar Empresa`
+      : `<i class="fa-solid fa-building-circle-arrow-right text-brand"></i> Nueva Empresa`;
 
     document.getElementById('companyFormFields').innerHTML = Store.schema.map(f => {
       const val = existing ? (existing[f.key] ?? '') : (f.key === 'estado' ? 'Nuevo' : '');
@@ -776,24 +862,24 @@ const UI = {
 
       if (f.type === 'select_province') {
         const opts = Object.keys(Config.PROVINCES_CANTONS);
-        fieldHtml = `<select name="${f.key}" ${req} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-provintec-amber">
+        fieldHtml = `<select name="${f.key}" ${req} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand">
           ${opts.map(p => `<option value="${p}" ${val === p ? 'selected' : ''}>${p}</option>`).join('')}
         </select>`;
       } else if (f.type === 'select_subsector') {
         const opts = [...Config.SUBSECTORS];
         if (val && !opts.includes(val)) opts.unshift(val);
-        fieldHtml = `<select name="${f.key}" ${req} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-provintec-amber">
+        fieldHtml = `<select name="${f.key}" ${req} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand">
           ${opts.map(s => `<option value="${this.escape(s)}" ${val === s ? 'selected' : ''}>${this.escape(s)}</option>`).join('')}
         </select>`;
       } else if (f.type === 'select_state') {
-        fieldHtml = `<select name="${f.key}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-provintec-amber">
+        fieldHtml = `<select name="${f.key}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand">
           ${Config.LEAD_STATES.map(st => `<option value="${st}" ${val === st ? 'selected' : ''}>${st}</option>`).join('')}
         </select>`;
       } else if (f.type === 'textarea') {
-        fieldHtml = `<textarea name="${f.key}" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber">${this.escape(val)}</textarea>`;
+        fieldHtml = `<textarea name="${f.key}" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand">${this.escape(val)}</textarea>`;
       } else {
         const typeAttr = ['date', 'number', 'email', 'url'].includes(f.type) ? f.type : 'text';
-        fieldHtml = `<input type="${typeAttr}" name="${f.key}" value="${this.escape(val)}" ${req} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-provintec-amber" />`;
+        fieldHtml = `<input type="${typeAttr}" name="${f.key}" value="${this.escape(val)}" ${req} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />`;
       }
 
       return `<div class="${f.type === 'textarea' ? 'sm:col-span-2' : ''}">
@@ -1013,9 +1099,9 @@ const UI = {
 
   renderFieldsList() {
     document.getElementById('fieldsList').innerHTML = Store.schema.map((f, idx) => `
-      <label class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50/40 cursor-pointer">
+      <label class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-mist cursor-pointer">
         <div class="flex items-center gap-2">
-          <input type="checkbox" ${f.visible ? 'checked' : ''} ${f.locked ? 'disabled' : ''} onchange="UI.toggleField(${idx})" class="w-4 h-4 accent-amber-500 rounded" />
+          <input type="checkbox" ${f.visible ? 'checked' : ''} ${f.locked ? 'disabled' : ''} onchange="UI.toggleField(${idx})" class="w-4 h-4 accent-brand rounded" />
           <span class="text-sm font-medium text-slate-800">${this.escape(f.label)}</span>
         </div>
         ${f.custom ? `<button type="button" onclick="UI.removeCustomField(event, ${idx})" class="text-slate-400 hover:text-red-500 text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>` : ''}

@@ -1,0 +1,72 @@
+/* Provintec Prospect Finder — fuente de estilos (Tailwind v4)
+ * Identidad tomada de provinteccr.com:
+ *   Rojo Provintec #E3221D · Gris Provintec #54544B · Texto #363636 · Oscuro #222222 · Fondo #F1F1F1
+ *   Títulos: Exo 2 (800, mayúsculas) · Texto y botones: Arimo · Esquinas rectas.
+ * Compilar:  node scripts/build-css.mjs   →  css/tailwind.css
+ */
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Arimo", "Liberation Sans", Arial, Helvetica, sans-serif;
+  --font-display: "Exo 2", "Arimo", "Liberation Sans", Arial, sans-serif;
+
+  --color-brand: #E3221D;
+  --color-brand-dark: #BE1B17;
+  --color-brand-50: #FDEDEC;
+  --color-brand-100: #FBD5D3;
+  --color-brand-200: #F5AAA7;
+  --color-steel: #54544B;
+  --color-steel-dark: #3D3D36;
+  --color-steel-light: #8C8C82;
+  --color-ink: #222222;
+  --color-text: #363636;
+  --color-mist: #F1F1F1;
+
+  /* Esquinas rectas, como en el sitio corporativo (las píldoras usan rounded-full). */
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-mist text-text font-sans antialiased; }
+  h1, h2, h3, h4, h5 { font-family: var(--font-display); }
+  button, [role="button"], label[for], summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  input, select, textarea { font-size: max(16px, 1em); } /* evita el zoom automático en iPhone */
+  @media (min-width: 640px) { input, select, textarea { font-size: inherit; } }
+}
+
+@layer components {
+  /* Botones: mayúsculas, Arimo semibold, esquinas rectas (estilo "SOLICITA PRESUPUESTO"). */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-10 px-4 py-2 text-xs sm:text-[13px] font-semibold uppercase tracking-wide whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary { @apply bg-brand text-white hover:bg-brand-dark; }
+  .btn-secondary { @apply bg-steel text-white hover:bg-steel-dark; }
+  .btn-outline { @apply border border-steel text-steel bg-white hover:bg-steel hover:text-white; }
+  .btn-ghost { @apply text-steel hover:bg-mist; }
+  .btn-light { @apply border border-white/80 text-white hover:bg-white hover:text-brand; }
+  .btn-sm { @apply min-h-8 px-3 py-1.5 text-[11px]; }
+  .btn-icon { @apply inline-flex items-center justify-center w-10 h-10 text-steel hover:bg-mist transition-colors; }
+
+  .field {
+    @apply w-full min-h-10 border border-slate-300 bg-white px-3 py-2 text-sm text-text placeholder:text-slate-400 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/25;
+  }
+  .field-label { @apply block text-[11px] font-bold uppercase tracking-wider text-steel mb-1; }
+
+  .card { @apply bg-white border border-slate-200; }
+
+  .section-title {
+    @apply font-display font-extrabold uppercase tracking-wide text-steel text-sm sm:text-base flex items-center gap-2;
+  }
+  .step-badge {
+    @apply inline-flex items-center justify-center w-7 h-7 bg-brand text-white font-display font-extrabold text-sm shrink-0;
+  }
+
+  .nav-link {
+    @apply inline-flex items-center gap-2 px-4 py-3 lg:px-3 lg:py-2 text-white text-[13px] font-semibold uppercase tracking-wide hover:bg-white/10 transition-colors w-full lg:w-auto;
+  }
+}

@@ -23,6 +23,15 @@ Object.assign(UI, {
   openComposer(roleKey) {
     const company = Store.getById(Store.activeCompanyId);
     if (!company) return;
+    // Sin datos del asesor no se puede firmar: se piden primero y luego se abre el mensaje.
+    const missing = Store.missingProfileFields();
+    if (missing.length) {
+      this.openAdvisorModal({
+        notice: `Antes de redactar, completa: ${missing.join(', ')}.`,
+        onSaved: () => this.openComposer(roleKey)
+      });
+      return;
+    }
     const contact = this._composeContact(company, roleKey);
     this._compose = {
       companyId: company.id,
@@ -31,9 +40,6 @@ Object.assign(UI, {
       channel: Messaging.suggestChannel(contact, company),
       templateId: ''
     };
-    if (!Store.userProfile.nombre) {
-      this.toast('Completa tus datos en "Plantillas y Firma" para que los mensajes lleven tu nombre y firma.', 'warning');
-    }
     this.renderComposer({ resetTemplate: true });
     document.getElementById('composerModal').classList.remove('hidden');
   },
@@ -53,7 +59,7 @@ Object.assign(UI, {
       const d = Messaging.destinationFor(c.key, st.contact, company);
       const active = c.key === st.channel;
       return `
-        <button type="button" onclick="UI.onComposerChannel('${c.key}')" class="text-left rounded-lg border px-3 py-2 transition cursor-pointer ${active ? 'border-provintec-amber bg-amber-50 ring-2 ring-provintec-amber/40' : 'border-slate-200 hover:bg-slate-50'}">
+        <button type="button" onclick="UI.onComposerChannel('${c.key}')" class="text-left rounded-lg border px-3 py-2 transition cursor-pointer ${active ? 'border-brand bg-brand-50 ring-2 ring-brand/40' : 'border-slate-200 hover:bg-slate-50'}">
           <span class="flex items-center gap-1.5 text-sm font-bold ${d.ok ? 'text-slate-800' : 'text-slate-400'}">
             <i class="${c.icon}"></i> ${i + 1}. ${c.label}
             <i class="fa-solid ${d.ok ? 'fa-circle-check text-emerald-500' : 'fa-circle-xmark text-slate-300'} text-xs ml-auto"></i>
@@ -262,30 +268,105 @@ Object.assign(UI, {
 
   // ==================== Plantillas y firma ====================
 
-  openTemplatesModal() {
+  // ==================== Info asesor ====================
+
+  _advisorAfterSave: null,
+
+  openAdvisorModal({ notice = '', onSaved = null } = {}) {
     const me = Store.userProfile;
-    document.getElementById('meNombre').value = me.nombre || '';
-    document.getElementById('meCargo').value = me.cargo || '';
-    document.getElementById('meTelefono').value = me.telefono || '';
-    document.getElementById('meCorreo').value = me.correo || '';
+    const co = Config.COMPANY_INFO;
+    this._advisorAfterSave = onSaved;
+    document.getElementById('advNombre').value = me.nombre || '';
+    document.getElementById('advCargo').value = me.cargo || '';
+    document.getElementById('advWhatsapp').value = me.whatsapp || '';
+    document.getElementById('advCorreo').value = me.correo || '';
+    document.getElementById('advLinkedin').value = me.linkedin || '';
+    const noticeEl = document.getElementById('advisorNotice');
+    noticeEl.textContent = notice;
+    noticeEl.classList.toggle('hidden', !notice);
+    const link = (url, text) => `<a href="${this.escape(url)}" target="_blank" rel="noopener" class="text-brand hover:underline">${this.escape(text)}</a>`;
+    document.getElementById('advisorCompany').innerHTML = [
+      `<p><i class="fa-solid fa-building w-4 text-slate-400"></i> ${this.escape(co.nombre)}</p>`,
+      co.web ? `<p><i class="fa-solid fa-globe w-4 text-slate-400"></i> ${link(co.web, co.web.replace(/^https?:\/\//, ''))}</p>` : '',
+      co.linkedin ? `<p><i class="fa-brands fa-linkedin w-4 text-slate-400"></i> ${link(co.linkedin, co.linkedin.replace(/^https?:\/\/(www\.)?/, ''))}</p>` : '',
+      co.telefono ? `<p><i class="fa-solid fa-phone w-4 text-slate-400"></i> ${this.escape(co.telefono)}</p>` : ''
+    ].join('');
+    ['advNombre', 'advCargo', 'advWhatsapp', 'advCorreo'].forEach(id => {
+      document.getElementById(id).oninput = () => this._renderSignaturePreview();
+    });
+    this._renderSignaturePreview();
+    document.getElementById('advisorModal').classList.remove('hidden');
+    document.getElementById(Store.missingProfileFields().length ? 'advNombre' : 'advCargo').focus();
+  },
+
+  _advisorForm() {
+    return {
+      nombre: document.getElementById('advNombre').value.trim().replace(/\s+/g, ' '),
+      cargo: document.getElementById('advCargo').value.trim(),
+      whatsapp: document.getElementById('advWhatsapp').value.trim(),
+      correo: document.getElementById('advCorreo').value.trim().toLowerCase(),
+      linkedin: Services.SearchEngine.safeUrl(document.getElementById('advLinkedin').value.trim())
+    };
+  },
+
+  _renderSignaturePreview() {
+    const form = this._advisorForm();
+    const real = Store.userProfile;
+    Store.userProfile = { ...real, ...form };
+    const { firma } = Messaging.buildContext({ empresa: '' }, '', {});
+    Store.userProfile = real;
+    document.getElementById('advisorSignature').textContent = firma || '—';
+  },
+
+  closeAdvisorModal() {
+    this._advisorAfterSave = null;
+    this.closeModal('advisorModal');
+  },
+
+  saveAdvisor() {
+    const form = this._advisorForm();
+    const errors = [];
+    if (!form.nombre || form.nombre.split(' ').length < 2) errors.push('escribe tu nombre y apellido');
+    if (!form.cargo) errors.push('indica tu cargo');
+    if (!Messaging.isMobileCR(form.whatsapp)) errors.push('el WhatsApp debe ser un celular de Costa Rica (8 dígitos, empieza con 6, 7 u 8)');
+    if (form.correo && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(form.correo)) errors.push('revisa el correo');
+    const rawLinkedin = document.getElementById('advLinkedin').value.trim();
+    if (rawLinkedin && !/linkedin\.com\/in\//i.test(form.linkedin)) errors.push('el LinkedIn debe ser un perfil (linkedin.com/in/...)');
+    if (errors.length) {
+      const noticeEl = document.getElementById('advisorNotice');
+      noticeEl.textContent = `Para guardar: ${errors.join('; ')}.`;
+      noticeEl.classList.remove('hidden');
+      return;
+    }
+    // Formato uniforme del WhatsApp: 8888-8888
+    const d = Messaging.crDigits(form.whatsapp);
+    form.whatsapp = `${d.slice(0, 4)}-${d.slice(4)}`;
+    Store.saveUserProfile(form);
+    const next = this._advisorAfterSave;
+    this._advisorAfterSave = null;
+    this.closeModal('advisorModal');
+    this.updateAdvisorIndicator();
+    this.toast('Info asesor guardada.', 'success');
+    if (next) next();
+  },
+
+  updateAdvisorIndicator() {
+    const dot = document.getElementById('advisorStatusDot');
+    if (!dot) return;
+    const complete = !Store.missingProfileFields().length;
+    dot.className = `fa-solid fa-circle text-[8px] ${complete ? 'text-emerald-400' : 'text-amber-400'}`;
+    dot.parentElement.title = complete ? 'Info asesor completa' : `Falta: ${Store.missingProfileFields().join(', ')}`;
+  },
+
+  openTemplatesModal() {
     document.getElementById('tplCanal').innerHTML = Config.CHANNELS
       .map(c => `<option value="${c.key}">${c.label}</option>`).join('');
     document.getElementById('tplVariables').innerHTML = Config.TEMPLATE_VARIABLES.map(v =>
-      `<button type="button" onmousedown="event.preventDefault()" onclick="UI.insertTemplateVariable('${v.key}')" title="${this.escape(v.label)}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-amber-100 border border-slate-200 text-[11px] font-mono text-slate-700 cursor-pointer">{${v.key}}</button>`
+      `<button type="button" onmousedown="event.preventDefault()" onclick="UI.insertTemplateVariable('${v.key}')" title="${this.escape(v.label)}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-brand-50 border border-slate-200 text-[11px] font-mono text-slate-700 cursor-pointer">{${v.key}}</button>`
     ).join('');
     this.renderTemplatesList();
     this.editTemplate(Store.templates[0]?.id || null);
     document.getElementById('templatesModal').classList.remove('hidden');
-  },
-
-  saveUserProfile() {
-    Store.saveUserProfile({
-      nombre: document.getElementById('meNombre').value.trim(),
-      cargo: document.getElementById('meCargo').value.trim(),
-      telefono: document.getElementById('meTelefono').value.trim(),
-      correo: document.getElementById('meCorreo').value.trim()
-    });
-    this.toast('Tus datos se guardaron.', 'success');
   },
 
   renderTemplatesList() {
@@ -298,7 +379,7 @@ Object.assign(UI, {
           <p class="text-[11px] font-bold text-slate-500 uppercase mb-1"><i class="${ch.icon} mr-1"></i>${ch.label}</p>
           ${list.length ? `<ul class="space-y-1">${list.map(t => `
             <li>
-              <button type="button" onclick="UI.editTemplate('${t.id}')" class="w-full text-left px-3 py-1.5 rounded-lg border text-xs transition cursor-pointer ${t.id === activeId ? 'border-provintec-amber bg-amber-50 font-bold' : 'border-slate-200 hover:bg-slate-50'}">
+              <button type="button" onclick="UI.editTemplate('${t.id}')" class="w-full text-left px-3 py-1.5 rounded-lg border text-xs transition cursor-pointer ${t.id === activeId ? 'border-brand bg-brand-50 font-bold' : 'border-slate-200 hover:bg-slate-50'}">
                 <span class="block truncate">${this.escape(t.nombre)}</span>
                 <span class="block text-[10px] text-slate-500 truncate">${t.roles?.length ? t.roles.map(roleLabel).join(', ') : 'Todos los roles'}</span>
               </button>
@@ -316,7 +397,7 @@ Object.assign(UI, {
     document.getElementById('tplCuerpo').value = t.cuerpo || '';
     document.getElementById('tplRoles').innerHTML = Config.ROLE_DEFINITIONS.map(r => `
       <label class="inline-flex items-center gap-1 cursor-pointer">
-        <input type="checkbox" value="${r.key}" ${t.roles?.includes(r.key) ? 'checked' : ''} class="accent-amber-500" /> ${this.escape(r.shortLabel)}
+        <input type="checkbox" value="${r.key}" ${t.roles?.includes(r.key) ? 'checked' : ''} class="accent-brand" /> ${this.escape(r.shortLabel)}
       </label>`).join('');
     document.getElementById('tplDeleteBtn').classList.toggle('invisible', !t.id);
     this.onTemplateChannelChange();
